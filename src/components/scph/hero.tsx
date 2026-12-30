@@ -1,3 +1,4 @@
+import { CoastReveal } from "@/components/scph/coast-reveal";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -26,7 +27,9 @@ export function ScphHero({
             </span>
           </h1>
           <p className={styles.copy}>{hero.body}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold lg:gap-x-8 lg:text-base">
+          <div
+            className={`${styles.actions} mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold lg:gap-x-8 lg:text-base`}
+          >
             <Link
               className="inline-flex items-center gap-3 rounded-full bg-scph-blue px-5 py-4 text-white hover:bg-scph-blue-dark lg:gap-6 lg:px-6"
               href={workHref}
@@ -73,7 +76,7 @@ export function ScphHero({
           </figcaption>
         </figure>
       </section>
-      <div className={`${styles.frame} bg-scph-blue-dark`}>
+      <CoastReveal className={`${styles.frame} bg-scph-blue-dark`}>
         <Link
           href="/planetary-health"
           className="group flex flex-wrap items-center gap-x-10 gap-y-2 py-7 text-white"
@@ -88,7 +91,7 @@ export function ScphHero({
             Explore the data <ArrowUpRight size={19} />
           </span>
         </Link>
-      </div>
+      </CoastReveal>
     </>
   );
 }
@@ -101,30 +104,32 @@ export function HighlightedEvents({
   return (
     <section
       aria-label="Highlighted events"
-      className={`${styles.frame} divide-y divide-scph-green/40 border-y border-scph-green/30`}
+      className={`${styles.frame} border-y border-scph-green/30`}
     >
-      {events.map((event) => (
-        <Link
-          key={event.id}
-          href={event.href}
-          prefetch={false}
-          target={event.external ? "_blank" : undefined}
-          rel={event.external ? "noopener noreferrer" : undefined}
-          className="group grid items-center gap-3 py-7 sm:grid-cols-[1fr_2fr_auto]"
-        >
-          <span className={styles.label}>{event.label || "Event"}</span>
-          <div>
-            <h2 className="font-heading text-xl font-semibold group-hover:underline">
-              {event.title}
-            </h2>
-            <p>{event.subtitle}</p>
-            {event.teaser && (
-              <p className="mt-1 text-sm text-slate-600">{event.teaser}</p>
-            )}
-          </div>
-          <ArrowUpRight aria-hidden="true" />
-        </Link>
-      ))}
+      <CoastReveal className="divide-y divide-scph-green/40">
+        {events.map((event) => (
+          <Link
+            key={event.id}
+            href={event.href}
+            prefetch={false}
+            target={event.external ? "_blank" : undefined}
+            rel={event.external ? "noopener noreferrer" : undefined}
+            className="group grid items-center gap-3 py-7 sm:grid-cols-[1fr_2fr_auto]"
+          >
+            <span className={styles.label}>{event.label || "Event"}</span>
+            <div>
+              <h2 className="font-heading text-xl font-semibold group-hover:underline">
+                {event.title}
+              </h2>
+              <p>{event.subtitle}</p>
+              {event.teaser && (
+                <p className="mt-1 text-sm text-slate-600">{event.teaser}</p>
+              )}
+            </div>
+            <ArrowUpRight aria-hidden="true" />
+          </Link>
+        ))}
+      </CoastReveal>
     </section>
   );
 }

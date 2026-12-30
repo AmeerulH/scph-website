@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CoastMotion } from "@/components/scph/coast-reveal";
 import { ScphNavbar } from "@/components/scph/navbar";
 import { ScphFooter } from "@/components/scph/footer";
 import { getMergedScphFooter } from "@/sanity/footer";
@@ -19,7 +20,9 @@ export default async function ScphLayout({
   return (
     <>
       <ScphNavbar email={footerData.contactEmail} />
-      <main className="min-h-[65vh]">{children}</main>
+      <main className="min-h-[65vh]">
+        <CoastMotion>{children}</CoastMotion>
+      </main>
       <ScphFooter data={footerData} />
     </>
   );

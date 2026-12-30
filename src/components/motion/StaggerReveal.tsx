@@ -43,6 +43,7 @@ export function StaggerReveal({
 
   return (
     <motion.div
+      data-stagger-reveal=""
       variants={containerVariants}
       initial="initial"
       whileInView="animate"

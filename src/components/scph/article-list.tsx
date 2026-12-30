@@ -13,7 +13,7 @@ export function ArticleList({
       {items.map(({ _key, title, tag, excerpt, href }, index) => {
         const external = /^https?:\/\//i.test(href);
         return (
-          <li key={_key ?? index}>
+          <li data-coast-item key={_key ?? index}>
             <a
               href={href}
               target={external ? "_blank" : undefined}

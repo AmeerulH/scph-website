@@ -29,8 +29,8 @@ export function TwoColumnTextImages({
         className,
       )}
     >
-      <div className={cn("min-w-0", textColumnClassName)}>{text}</div>
-      <div className={mediaColumnClassName}>{media}</div>
+      <div data-coast-item className={cn("min-w-0", textColumnClassName)}>{text}</div>
+      <div data-coast-item className={mediaColumnClassName}>{media}</div>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export function Priorities({
   const group = useId();
   return (
     <div className="grid items-center gap-7 md:grid-cols-2 lg:gap-20">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-scph-blue/5 md:aspect-[5/4]">
+      <div data-coast-item className="relative aspect-[16/10] overflow-hidden rounded-md bg-scph-blue/5 md:aspect-[5/4]">
         {items.map((item, i) => (
           <Image
             key={item.id}
@@ -42,7 +42,7 @@ export function Priorities({
           const id = group + item.id;
           const Icon = open ? Minus : Plus;
           return (
-            <div key={item.id}>
+            <div data-coast-item key={item.id}>
               <h3>
                 <button
                   type="button"

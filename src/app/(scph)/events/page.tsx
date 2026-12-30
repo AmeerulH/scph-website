@@ -39,9 +39,9 @@ export default async function EventsPage() {
     <>
       <ScphPageHero title={pageTitle} eyebrow={pageSubtitle} photo="flags" />
       <RenderSectionBlocks blocks={eventsCms?.sections ?? []} />
-      <SectionWrapper theme="scph" scrollReveal={false}>
+      <SectionWrapper theme="scph">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <Card className="overflow-hidden">
+          <Card data-coast-item className="overflow-hidden">
             <CardHeader>
               <Badge variant="gtpOrange" className="w-fit">
                 2026
@@ -65,7 +65,7 @@ export default async function EventsPage() {
             </CardContent>
           </Card>
 
-          <Card className="overflow-hidden">
+          <Card data-coast-item className="overflow-hidden">
             <CardHeader>
               <Badge variant="scphGreen" className="w-fit">
                 Past Event

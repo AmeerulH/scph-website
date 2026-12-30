@@ -95,7 +95,7 @@ function AboutSection({ cms }: { cms?: ScphHomeAboutSectionData }) {
   const isExternal = /^https?:\/\//i.test(ctaHref);
 
   return (
-    <SectionWrapper theme="scph" background="muted" scrollReveal={false}>
+    <SectionWrapper theme="scph" background="muted">
       <TwoColumnTextImages
         align="center"
         text={
@@ -194,7 +194,6 @@ function PriorityAreasSection({
       subtitle={sectionSubtitle}
       theme="scph"
       id="priorities"
-      scrollReveal={false}
       className="scroll-mt-24"
     >
       <Priorities items={resolvedPriorities} href={linkHref} />
@@ -357,7 +356,6 @@ async function HomeArticles() {
     <SectionWrapper
       title={page.articlesSectionTitle}
       subtitle={page.articlesSectionSubtitle}
-      scrollReveal={false}
     >
       <ArticleList
         items={page.articles.slice(0, 3)}

@@ -1,3 +1,4 @@
+import { CoastReveal } from "@/components/scph/coast-reveal";
 import Link from "next/link";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { SectionProseCta } from "@/components/sections/section-prose-cta";
@@ -24,21 +25,23 @@ export function SectionStatsRowFromCms({ block }: { block: SectionStatsRowBlock 
 function SectionRichTextFromCms({ block }: { block: SectionRichTextBlock }) {
   return (
     <section className="py-8">
-      {block.eyebrow && (
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
-          {block.eyebrow}
-        </p>
-      )}
-      {block.heading && (
-        <h2 className="font-heading text-2xl font-bold text-gray-900">
-          {block.heading}
-        </h2>
-      )}
-      {block.body && (
-        <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-gray-600">
-          {block.body}
-        </p>
-      )}
+      <CoastReveal>
+        {block.eyebrow && (
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+            {block.eyebrow}
+          </p>
+        )}
+        {block.heading && (
+          <h2 className="font-heading text-2xl font-bold text-gray-900">
+            {block.heading}
+          </h2>
+        )}
+        {block.body && (
+          <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-gray-600">
+            {block.body}
+          </p>
+        )}
+      </CoastReveal>
     </section>
   );
 }

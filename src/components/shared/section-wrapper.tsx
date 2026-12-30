@@ -1,3 +1,4 @@
+import { CoastReveal } from "@/components/scph/coast-reveal";
 import { cn } from "@/lib/utils";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
@@ -13,7 +14,7 @@ interface SectionWrapperProps {
   /** "default" = white bg, "muted" = subtle tinted bg, "dark" = brand dark bg */
   background?: "default" | "muted" | "dark";
   id?: string;
-  /** Enable scroll-triggered reveal animation (default: GTP only) */
+  /** Enable scroll-triggered reveal animation (default: enabled) */
   scrollReveal?: boolean;
 }
 
@@ -53,7 +54,7 @@ export function SectionWrapper({
   contentClassName,
   background = "default",
   id,
-  scrollReveal = theme === "gtp",
+  scrollReveal = true,
 }: SectionWrapperProps) {
   const bgClass =
     background === "muted"
@@ -169,10 +170,12 @@ export function SectionWrapper({
           contentClassName,
         )}
       >
-        {scrollReveal ? (
-          <ScrollReveal amount={0.05}>{content}</ScrollReveal>
-        ) : (
+        {!scrollReveal ? (
           content
+        ) : theme === "scph" ? (
+          <CoastReveal fallbackAmount={0.05}>{content}</CoastReveal>
+        ) : (
+          <ScrollReveal amount={0.05}>{content}</ScrollReveal>
         )}
       </div>
     </section>
