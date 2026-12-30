@@ -174,11 +174,24 @@ async function main() {
     await expect(page.locator("#journey")).toBeInViewport();
     await nav.getByRole("link", { name: "Contact Us" }).click();
     await expect(page.locator("#contact")).toBeInViewport();
-    const profileTrigger = page.locator("#team button[aria-haspopup=dialog]").first();
+    const profileTrigger = page.locator("#team button[aria-haspopup=dialog]:has(img)").first();
     await profileTrigger.click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    const profile = page.getByRole("dialog");
+    const portrait = profile.locator("img");
+    await expect(profile).toBeVisible();
+    await expect(portrait).toBeVisible();
+    await expect(portrait).toHaveCSS("object-fit", "contain");
+    const imageSource = (image: HTMLImageElement) => {
+      const url = new URL(image.src);
+      return url.searchParams.get("url") ?? url.pathname;
+    };
+    expect(await portrait.evaluate(imageSource)).toBe(await profileTrigger.locator("img").evaluate(imageSource));
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(profile.getByRole("button", { name: "Close profile" })).toBeVisible();
+    expect(await profile.evaluate((panel) => panel.scrollWidth)).toBeLessThanOrEqual(288);
     await page.keyboard.press("Escape");
     await expect(profileTrigger).toBeFocused();
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     const research = nav.getByRole("link", { name: "Knowledge & Learning", exact: true });
     await research.hover();
@@ -192,6 +205,13 @@ async function main() {
     await page.goto(`${origin}/about-us#foundation`);
     await expect(page).toHaveURL(`${origin}/#planetary-health`);
     await expect(page.locator("#planetary-health")).toBeInViewport();
+
+    await page.goto(`${origin}/media`, { waitUntil: "domcontentloaded" });
+    const heroHomeLink = page.getByRole("main").getByRole("link", { name: "Home", exact: true });
+    await expect(heroHomeLink).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Home", exact: true })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(heroHomeLink).toBeVisible();
 
     const touch = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
     await touch.goto(origin, { waitUntil: "domcontentloaded" });

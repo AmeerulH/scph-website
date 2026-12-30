@@ -95,7 +95,24 @@ export function ScphAboutTeam({
             <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5 xl:grid-cols-6">
               {members.map(({ id, name, role, image, preview, imageClassName, initials, email, bio }) => (
                 <li key={id} className="min-w-0">
-                  <ScphTeamProfile name={name} role={role} email={email} bio={bio}>
+                  <ScphTeamProfile
+                    name={name}
+                    role={role}
+                    email={email}
+                    bio={bio}
+                    portrait={image ? (
+                      <div className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-xl bg-scph-blue/5 sm:w-24">
+                        <ScphImage
+                          src={image}
+                          blurDataURL={preview}
+                          alt=""
+                          fill
+                          className="object-contain"
+                          sizes="(max-width: 639px) 64px, 96px"
+                        />
+                      </div>
+                    ) : null}
+                  >
                     <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-scph-blue/8">
                       {image ? (
                         <ScphImage
