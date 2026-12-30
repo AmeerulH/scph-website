@@ -1,23 +1,19 @@
+import { ArticleList } from "@/components/scph/article-list";
+import { getScphMediaPage } from "@/sanity/scph-pages";
+import { mergeScphMediaPage } from "@/sanity/scph-media-page-merge";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowRight,
-  ExternalLink,
-  Building2,
-  Leaf,
-  GraduationCap,
-  BookOpen,
-} from "lucide-react";
+import { ArrowRight, ExternalLink, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionWrapper } from "@/components/shared/section-wrapper";
-import { ScphHero } from "@/components/scph/hero";
+import { ScphHero, HighlightedEvents } from "@/components/scph/hero";
 import {
   Gtp2026HomeSection,
   Gtp2026HomeEventInquirySection,
 } from "@/components/scph/gtp-2026-home-sections";
-import { IconCardGrid } from "@/components/sections/icon-card-grid";
+import { Priorities } from "@/components/scph/priorities";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { SectionProseCta } from "@/components/sections/section-prose-cta";
 import { StatsRow } from "@/components/sections/stats-row";
@@ -84,7 +80,7 @@ function cmsHomeProseCtaUsable(
 const DEFAULT_ABOUT = {
   eyebrow: "About Us",
   title: "Sunway Centre for Planetary Health",
-  body: 'Sunway Centre for Planetary Health is a \u201cThink-and-Do\u201d tank, committed to research and advocacy that advances planetary health through three priority areas: healthy cities, health-centred decarbonisation, and driving an education revolution. Established in 2021.',
+  body: "Sunway Centre for Planetary Health is a \u201cThink-and-Do\u201d tank, committed to research and advocacy that advances planetary health through three priority areas: healthy cities, health-centred decarbonisation, and driving an education revolution. Established in 2021.",
   ctaLabel: "Learn More",
   ctaHref: "/about-us",
 };
@@ -99,7 +95,7 @@ function AboutSection({ cms }: { cms?: ScphHomeAboutSectionData }) {
   const isExternal = /^https?:\/\//i.test(ctaHref);
 
   return (
-    <SectionWrapper theme="scph" background="default">
+    <SectionWrapper theme="scph" background="muted" scrollReveal={false}>
       <TwoColumnTextImages
         align="center"
         text={
@@ -110,10 +106,9 @@ function AboutSection({ cms }: { cms?: ScphHomeAboutSectionData }) {
                 {eyebrow}
               </span>
             </div>
-            <h2 className="font-heading text-4xl font-bold leading-tight text-scph-blue md:text-5xl">
+            <h2 className="font-heading text-4xl font-semibold tracking-tight leading-tight text-scph-blue-dark md:text-5xl">
               {title}
             </h2>
-            <div className="mt-4 h-1 w-20 rounded-full bg-scph-green" />
             <p className="mt-6 text-lg leading-relaxed text-gray-600">{body}</p>
             <MagneticButton className="mt-8">
               <Button variant="scph" size="lg" asChild>
@@ -131,14 +126,14 @@ function AboutSection({ cms }: { cms?: ScphHomeAboutSectionData }) {
           </>
         }
         media={
-          <div className="hidden items-center justify-center lg:flex">
-            <div className="relative h-80 w-full overflow-hidden rounded-3xl shadow-md">
+          <div className="flex items-center justify-center">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md">
               <Image
                 src="/images/scph/group-photo-2.png"
                 alt="SCPH Group Photo"
                 fill
                 className="object-cover"
-                sizes="(max-width: 1024px) 0px, 50vw"
+                sizes="(max-width: 1024px) 88vw, 45vw"
               />
             </div>
           </div>
@@ -153,37 +148,32 @@ function AboutSection({ cms }: { cms?: ScphHomeAboutSectionData }) {
 const DEFAULT_PRIORITIES = [
   {
     id: "healthy-cities",
-    icon: Building2,
+    image: "/images/gtp/conference/river.webp",
     title: "Healthy Cities",
     description:
       "Advancing urban health through research, policy advocacy, and community engagement. We explore how city design, green spaces, and urban planning can drive healthier populations.",
-    titleClassName: "text-scph-blue",
-    iconBgClassName: "bg-scph-blue/10",
-    iconClassName: "text-scph-blue",
   },
   {
     id: "decarbonisation",
-    icon: Leaf,
+    image: "/images/gtp/conference/solar.webp",
     title: "Health-Centred Decarbonisation",
     description:
       "Integrating health considerations into climate action and decarbonisation strategies. Clean energy transitions can deliver significant co-benefits for human health.",
-    titleClassName: "text-scph-dark-green",
-    iconBgClassName: "bg-scph-green/15",
-    iconClassName: "text-scph-dark-green",
   },
   {
     id: "education-revolution",
-    icon: GraduationCap,
+    image: "/images/scph/group-photo-2.png",
     title: "Driving an Education Revolution",
     description:
       "Reimagining education systems to equip the next generation with the knowledge, values, and skills needed to protect and restore planetary health.",
-    titleClassName: "text-scph-blue",
-    iconBgClassName: "bg-scph-dark-green/10",
-    iconClassName: "text-scph-dark-green",
   },
 ];
 
-function PriorityAreasSection({ cms }: { cms?: ScphHomePrioritiesSectionData }) {
+function PriorityAreasSection({
+  cms,
+}: {
+  cms?: ScphHomePrioritiesSectionData;
+}) {
   if (cms?.enabled === false) return null;
   const sectionTitle = cms?.sectionTitle?.trim() || "Three Key Priorities";
   const sectionSubtitle = cms?.sectionSubtitle?.trim() || "Our Focus Areas";
@@ -203,14 +193,11 @@ function PriorityAreasSection({ cms }: { cms?: ScphHomePrioritiesSectionData }) 
       title={sectionTitle}
       subtitle={sectionSubtitle}
       theme="scph"
-      background="muted"
+      id="priorities"
+      scrollReveal={false}
+      className="scroll-mt-24"
     >
-      <IconCardGrid
-        variant="scph-priority"
-        gridClassName="flex gap-4 overflow-x-auto snap-x snap-mandatory px-4 py-4 pb-2 [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:py-0 md:pb-0"
-        items={resolvedPriorities}
-        linkHref={linkHref}
-      />
+      <Priorities items={resolvedPriorities} href={linkHref} />
     </SectionWrapper>
   );
 }
@@ -228,9 +215,9 @@ function RoadmapSection() {
       prose={
         <p className="mb-10 max-w-3xl text-base leading-relaxed text-gray-600">
           The Planetary Health Roadmap and Action Plan aims to bridge Planetary
-          Health discourse between academia and action via policy, political, and
-          civil society spaces, and to begin the process of pulling together an
-          impactful set of actions that address the interconnected issues of
+          Health discourse between academia and action via policy, political,
+          and civil society spaces, and to begin the process of pulling together
+          an impactful set of actions that address the interconnected issues of
           human and environmental health. The Roadmap addresses the pressing
           need for a coordinated global response to the environmental challenges
           that threaten human health and biodiversity.
@@ -284,8 +271,8 @@ function NphapSection() {
           </p>
           <p className="mt-4 text-base leading-relaxed text-gray-600">
             Developed by the Academy of Sciences Malaysia, NPHAP charts a bold,
-            whole-of-nation framework to align Malaysia&apos;s development within
-            planetary boundaries.
+            whole-of-nation framework to align Malaysia&apos;s development
+            within planetary boundaries.
           </p>
         </>
       }
@@ -364,6 +351,28 @@ const organizationJsonLd = {
 /** Refetch home CMS slices on each request so production edits show without redeploying. */
 export const dynamic = "force-dynamic";
 
+async function HomeArticles() {
+  const page = mergeScphMediaPage(await getScphMediaPage().catch(() => null));
+  return (
+    <SectionWrapper
+      title={page.articlesSectionTitle}
+      subtitle={page.articlesSectionSubtitle}
+      scrollReveal={false}
+    >
+      <ArticleList
+        items={page.articles.slice(0, 3)}
+        readLabel={page.readArticleLabel}
+      />
+      <Link
+        href="/media"
+        className="mt-6 inline-flex items-center gap-3 font-semibold text-scph-dark-green hover:underline"
+      >
+        Browse all articles <ArrowRight size={18} />
+      </Link>
+    </SectionWrapper>
+  );
+}
+
 async function HomeGtpHighlightSection() {
   const aboutSpeakerRows = await getGtp2026AboutSpeakers().catch(() => []);
   const highlightSpeakersFromCms =
@@ -400,7 +409,18 @@ export default async function HomePage() {
           __html: JSON.stringify(organizationJsonLd),
         }}
       />
-      <ScphHero hero={heroCopy} highlightedEvents={highlightedEvents} />
+      <ScphHero
+        hero={heroCopy}
+        workHref={
+          cmsPriorities?.enabled === false ? "/research" : "#priorities"
+        }
+      />
+      <PriorityAreasSection cms={cmsPriorities} />
+      <AboutSection cms={cmsAbout} />
+      <Suspense fallback={null}>
+        <HomeArticles />
+      </Suspense>
+      <HighlightedEvents events={highlightedEvents} />
       {cmsStatsRowIsUsable(cmsStats) ? (
         <RenderSectionBlock
           block={{
@@ -413,8 +433,7 @@ export default async function HomePage() {
         <StatsRow items={homeStats} variant="blue-band" />
       )}
       <RenderSectionBlocks blocks={introSections ?? []} />
-      <AboutSection cms={cmsAbout} />
-      <PriorityAreasSection cms={cmsPriorities} />
+
       {cmsHomeProseCtaUsable(cmsRoadmap) ? (
         <RenderSectionBlock
           block={{

@@ -1,7 +1,14 @@
+import { ScphPageHero } from "@/components/sections/heroes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, ArrowRight } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SectionWrapper } from "@/components/shared/section-wrapper";
@@ -30,14 +37,15 @@ export default async function EventsPage() {
 
   return (
     <>
-      {/* Hero spacer for floating navbar */}
-      <div className="pt-24" />
+      <ScphPageHero title={pageTitle} eyebrow={pageSubtitle} photo="flags" />
       <RenderSectionBlocks blocks={eventsCms?.sections ?? []} />
-      <SectionWrapper title={pageTitle} subtitle={pageSubtitle} theme="scph">
+      <SectionWrapper theme="scph" scrollReveal={false}>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Card className="overflow-hidden">
             <CardHeader>
-              <Badge variant="gtpOrange" className="w-fit">Upcoming 2026</Badge>
+              <Badge variant="gtpOrange" className="w-fit">
+                2026
+              </Badge>
               <CardTitle className="font-heading text-2xl text-gtp-dark-teal">
                 Global Tipping Points 2026
               </CardTitle>
@@ -59,7 +67,9 @@ export default async function EventsPage() {
 
           <Card className="overflow-hidden">
             <CardHeader>
-              <Badge variant="scphGreen" className="w-fit">Past Event</Badge>
+              <Badge variant="scphGreen" className="w-fit">
+                Past Event
+              </Badge>
               <CardTitle className="font-heading text-2xl text-scph-blue">
                 PHAM 2024
               </CardTitle>
@@ -72,7 +82,11 @@ export default async function EventsPage() {
                 health agendas globally.
               </p>
               <Button variant="scphOutline" size="sm" className="mt-5" asChild>
-                <a href="https://www.pham2024.com/" target="_blank" rel="noopener noreferrer">
+                <a
+                  href="https://www.pham2024.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Visit Website <ExternalLink />
                 </a>
               </Button>

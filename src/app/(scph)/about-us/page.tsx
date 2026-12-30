@@ -771,7 +771,7 @@ export default async function AboutUsPage() {
   return (
     <>
       <ScphPageHero
-        variant="forest-overlay"
+        photo="team"
         eyebrow="About Us"
         title="About Sunway Centre for Planetary Health"
       />

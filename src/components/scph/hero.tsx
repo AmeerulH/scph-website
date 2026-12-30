@@ -1,148 +1,130 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
-import {
-  heroStaggerContainer,
-  heroStaggerItem,
-  heroStaggerItemReduced,
-} from "@/lib/motion-presets";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type {
   ScphHomeHeroCopy,
   ScphHomeHighlightedEventItem,
 } from "@/data/scph-home-hero-defaults";
+import styles from "./coast.module.css";
 
-const eventRowClassName =
-  "group flex shrink-0 snap-start items-center gap-4 py-4 pr-6 transition-opacity hover:opacity-80";
-
-function HighlightedEventRow({ event }: { event: ScphHomeHighlightedEventItem }) {
-  const body = (
-    <>
-      <div className="min-w-0">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-scph-green">
-          {event.label}
-        </span>
-        <p className="text-sm font-semibold text-white">{event.title}</p>
-        <p className="text-xs text-white/50">{event.subtitle}</p>
-        {event.teaser ? (
-          <p className="mt-1.5 max-w-[18rem] text-[11px] leading-snug text-white/45 md:max-w-[22rem]">
-            {event.teaser}
-          </p>
-        ) : null}
-      </div>
-      <ArrowRight className="h-4 w-4 shrink-0 text-white/40 transition-transform group-hover:translate-x-1" />
-    </>
-  );
-
-  if (event.external) {
-    return (
-      <a
-        href={event.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={eventRowClassName}
-      >
-        {body}
-      </a>
-    );
-  }
-
+export function ScphHero({
+  hero,
+  workHref,
+}: {
+  hero: ScphHomeHeroCopy;
+  workHref: string;
+}) {
   return (
-    <Link href={event.href} prefetch={false} className={eventRowClassName}>
-      {body}
-    </Link>
+    <>
+      <section className={`${styles.frame} ${styles.home}`}>
+        <div className="relative z-10">
+          <p className={styles.label}>{hero.tagline}</p>
+          <h1>
+            {hero.headlinePrefix}{" "}
+            <span className="block text-scph-dark-green">
+              {hero.headlineAccent}
+            </span>
+          </h1>
+          <p className={styles.copy}>{hero.body}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold lg:gap-x-8 lg:text-base">
+            <Link
+              className="inline-flex items-center gap-3 rounded-full bg-scph-blue px-5 py-4 text-white hover:bg-scph-blue-dark lg:gap-6 lg:px-6"
+              href={workHref}
+            >
+              Explore our work <ArrowRight size={18} />
+            </Link>
+            <Link
+              className="py-3 underline-offset-4 hover:underline"
+              href="/about-us"
+            >
+              About the centre
+            </Link>
+          </div>
+        </div>
+        <figure className={styles.coast}>
+          <Image
+            src="/images/gtp/carousel/pexels-pok-rie-33563-2049422.jpg"
+            alt="Waves breaking on a rocky coastline"
+            fill
+            priority
+            sizes="(max-width: 768px) 94vw, (max-width: 1848px) 45vw, 832px"
+          />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 650 600"
+            fill="none"
+            preserveAspectRatio="none"
+          >
+            <g transform="rotate(-29 345 310)" stroke="var(--color-scph-green)">
+              <ellipse cx="345" cy="310" rx="371" ry="214" />
+              <ellipse cx="345" cy="310" rx="389" ry="236" opacity=".55" />
+              <circle
+                cx="-26"
+                cy="310"
+                r="7"
+                fill="var(--color-scph-dark-green)"
+                stroke="white"
+                strokeWidth="3"
+              />
+            </g>
+          </svg>
+          <figcaption className="absolute right-4 bottom-3 bg-scph-blue-dark/90 px-2 py-1 text-xs text-white">
+            Pok Rie / Pexels
+          </figcaption>
+        </figure>
+      </section>
+      <div className={`${styles.frame} bg-scph-blue-dark`}>
+        <Link
+          href="/planetary-health"
+          className="group flex flex-wrap items-center gap-x-10 gap-y-2 py-7 text-white"
+        >
+          <span className="text-xs font-semibold uppercase tracking-widest text-emerald-200">
+            In focus
+          </span>
+          <strong className="font-heading text-xl font-semibold tracking-tight lg:text-2xl">
+            Planetary Health Assessment
+          </strong>
+          <span className="flex items-center gap-3 underline-offset-4 group-hover:underline md:ml-auto">
+            Explore the data <ArrowUpRight size={19} />
+          </span>
+        </Link>
+      </div>
+    </>
   );
 }
 
-type ScphHeroProps = {
-  hero: ScphHomeHeroCopy;
-  highlightedEvents: ScphHomeHighlightedEventItem[];
-};
-
-export function ScphHero({ hero, highlightedEvents }: ScphHeroProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const containerVariants = prefersReducedMotion
-    ? { animate: { transition: { staggerChildren: 0, delayChildren: 0 } } }
-    : heroStaggerContainer;
-  const itemVariants = prefersReducedMotion
-    ? heroStaggerItemReduced
-    : heroStaggerItem;
-
+export function HighlightedEvents({
+  events,
+}: {
+  events: ScphHomeHighlightedEventItem[];
+}) {
   return (
-    <section className="relative flex min-h-[85vh] flex-col">
-      {/* Background gradient */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-scph-blue/90 via-scph-dark-green/80 to-scph-blue-dark/90" />
-      </div>
-
-      {/* Content */}
-      <motion.div
-        className="relative z-10 flex flex-1 flex-col justify-between px-6 pb-0 pt-28 md:px-12 lg:px-20"
-        variants={containerVariants}
-        initial="initial"
-        animate="animate"
-      >
-        {/* Top-left — title + tagline */}
-        <div className="max-w-2xl">
-          <h1 className="font-heading text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-            <span className="block text-white">{hero.headlinePrefix.trim()}</span>
-            <span className="mt-1 block text-scph-green md:mt-1.5">
-              {hero.headlineAccent.trim()}
-            </span>
-          </h1>
-          <motion.p
-            variants={itemVariants}
-            className="mt-5 text-lg font-medium text-white/60 md:mt-6 md:text-xl"
-          >
-            {hero.tagline}
-          </motion.p>
-        </div>
-
-        {/* Bottom-left — description */}
-        <motion.div
-          className="mb-6 max-w-xl md:mb-8"
-          variants={itemVariants}
+    <section
+      aria-label="Highlighted events"
+      className={`${styles.frame} divide-y divide-scph-green/40 border-y border-scph-green/30`}
+    >
+      {events.map((event) => (
+        <Link
+          key={event.id}
+          href={event.href}
+          prefetch={false}
+          target={event.external ? "_blank" : undefined}
+          rel={event.external ? "noopener noreferrer" : undefined}
+          className="group grid items-center gap-3 py-7 sm:grid-cols-[1fr_2fr_auto]"
         >
-          <p className="text-base leading-relaxed text-white/80 md:text-lg whitespace-pre-wrap">
-            {hero.body}
-          </p>
-        </motion.div>
-      </motion.div>
-
-      {/* Highlighted events strip */}
-      <motion.div
-        className="relative z-10 border-t border-white/15 bg-black/25 backdrop-blur-sm"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          type: "spring",
-          stiffness: 55,
-          damping: 24,
-          delay: prefersReducedMotion ? 0 : 0.8,
-        }}
-      >
-        <div className="mx-auto max-w-7xl px-6 md:px-12 lg:px-20">
-          <div className="flex items-center gap-3 border-b border-white/10 py-3 md:hidden">
-            <span className="text-shimmer text-xs font-semibold uppercase tracking-[0.15em]">
-              Highlighted Events
-            </span>
+          <span className={styles.label}>{event.label || "Event"}</span>
+          <div>
+            <h2 className="font-heading text-xl font-semibold group-hover:underline">
+              {event.title}
+            </h2>
+            <p>{event.subtitle}</p>
+            {event.teaser && (
+              <p className="mt-1 text-sm text-slate-600">{event.teaser}</p>
+            )}
           </div>
-
-          <div className="flex items-stretch overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden md:items-center">
-            <div className="hidden md:flex shrink-0 items-center border-r border-white/15 pr-5 mr-5 py-4">
-              <span className="text-shimmer text-xs font-semibold uppercase tracking-[0.15em] whitespace-nowrap">
-                Highlighted Events
-              </span>
-            </div>
-
-            {highlightedEvents.map((event) => (
-              <HighlightedEventRow key={event.id} event={event} />
-            ))}
-          </div>
-        </div>
-      </motion.div>
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
+      ))}
     </section>
   );
 }

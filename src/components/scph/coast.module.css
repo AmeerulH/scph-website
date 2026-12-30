@@ -1,0 +1,119 @@
+.frame {
+  --gutter: max(6vw, (100vw - 84rem) / 2);
+  padding-inline: var(--gutter);
+  color: var(--color-scph-blue-dark);
+  overflow-wrap: anywhere;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--color-scph-dark-green);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.label::before {
+  content: "";
+  width: 2rem;
+  height: 2px;
+  flex: none;
+  background: var(--color-scph-green);
+}
+
+.home,
+.lead {
+  display: grid;
+  grid-template-columns: 53% 1fr;
+  align-items: center;
+  background: #edf7f4;
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+
+.home {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(34rem, 44vw, 45rem);
+  background: linear-gradient(112deg, white 24%, #eff9f6);
+}
+
+.home h1,
+.lead h1 {
+  margin-block: 1.35rem;
+  font: 600 clamp(2rem, 4.5vw, 4.5rem)/1.1 var(--font-poppins), sans-serif;
+  letter-spacing: -0.046em;
+  text-wrap: balance;
+}
+
+.home h1 {
+  font-size: clamp(2rem, 4.95vw, 5rem);
+}
+
+.copy {
+  max-width: min(48ch, 94%);
+  color: #455c6d;
+  font-size: clamp(1rem, 1.32vw, 1.25rem);
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.landscape {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 28% 0;
+}
+
+.coast {
+  position: absolute;
+  inset: 4% auto 4% 55%;
+  width: min(45vw, 52rem);
+}
+
+.coast img {
+  border-radius: 54% 0 0 12% / 64% 0 0 15%;
+  object-fit: cover;
+}
+
+.coast svg {
+  position: absolute;
+  width: 112%;
+  height: 112%;
+  top: -4%;
+  left: -10%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+@media (max-width: 48rem) {
+  .home,
+  .lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .home {
+    padding-bottom: 0;
+  }
+  .home h1 {
+    font-size: clamp(1.7rem, 8.7vw, 3.8rem);
+  }
+  .copy {
+    max-width: none;
+  }
+  .coast {
+    position: relative;
+    inset: auto;
+    width: 94vw;
+    height: 62vw;
+  }
+  .coast img {
+    border-bottom-left-radius: 0;
+  }
+  .label {
+    font-size: 0.6875rem;
+  }
+}

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SectionWrapper } from "@/components/shared/section-wrapper";
-import {
-  ArticleCardGrid,
-  type ArticleCardItem,
-} from "@/components/sections/article-card-grid";
+import { SearchList } from "@/components/scph/search-list";
+import type { ArticleCardItem } from "@/components/sections/article-card-grid";
 import { PlaceholderNotice } from "@/components/sections/placeholder-notice";
 import { ScphPageHero } from "@/components/sections/heroes";
 import { RenderSectionBlocks } from "@/components/sections/render-section-block";
@@ -52,25 +50,18 @@ function ArticlesSection({
       title={title}
       subtitle={subtitle}
       theme="scph"
+      scrollReveal={false}
       background="default"
     >
-      <ArticleCardGrid
-        items={items}
-        articleHref={viewAllUrl}
-        readLabel={readLabel}
-      />
+      <SearchList kind="articles" items={items} readLabel={readLabel} />
 
       <PlaceholderNotice className="mt-12">
         {introNote}{" "}
         <a
           href={viewAllUrl}
-          target={
-            /^https?:\/\//i.test(viewAllUrl) ? "_blank" : undefined
-          }
+          target={/^https?:\/\//i.test(viewAllUrl) ? "_blank" : undefined}
           rel={
-            /^https?:\/\//i.test(viewAllUrl)
-              ? "noopener noreferrer"
-              : undefined
+            /^https?:\/\//i.test(viewAllUrl) ? "noopener noreferrer" : undefined
           }
           className="font-semibold text-scph-blue hover:underline"
         >
@@ -87,6 +78,7 @@ function MediaPageView({ page }: { page: MergedScphMediaPage }) {
   return (
     <>
       <ScphPageHero
+        photo="forest"
         eyebrow={page.heroEyebrow}
         title={page.heroTitle}
         lede={page.heroLede}

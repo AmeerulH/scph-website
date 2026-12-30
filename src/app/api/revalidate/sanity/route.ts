@@ -47,7 +47,7 @@ const SANITY_TYPE_TO_PATHS: Record<string, readonly string[]> = {
   scphMeetTheTeamPage: ["/about-us"],
   teamMember: ["/about-us"],
   scphResearchPage: ["/research"],
-  scphMediaPage: ["/media"],
+  scphMediaPage: ["/media", "/"],
   scphNetworkPage: ["/network"],
   scphJournalistWorkshopsPage: ["/network/journalist-workshops"],
   scphEventsPage: ["/events"],

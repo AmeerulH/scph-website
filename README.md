@@ -114,7 +114,7 @@ Configure a webhook to **`POST /api/revalidate/sanity`** with:
 | `scphHomePage` | `/` |
 | `scphAboutPage`, `scphMeetTheTeamPage`, `teamMember` | `/about-us` |
 | `scphResearchPage` | `/research` |
-| `scphMediaPage` | `/media` |
+| `scphMediaPage` | `/media`, `/` (first three articles in Studio order) |
 | `scphNetworkPage` | `/network` |
 | `scphJournalistWorkshopsPage` | `/network/journalist-workshops` |
 | `scphEventsPage` | `/events` |

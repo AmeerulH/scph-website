@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ScphNavbar } from "@/components/scph/navbar";
 import { ScphFooter } from "@/components/scph/footer";
-import { AtmosphericReveal } from "@/components/motion/AtmosphericReveal";
 import { getMergedScphFooter } from "@/sanity/footer";
 
 export const metadata: Metadata = {
@@ -19,10 +18,8 @@ export default async function ScphLayout({
   const footerData = await getMergedScphFooter();
   return (
     <>
-      <ScphNavbar />
-      <main className="min-h-screen">
-        <AtmosphericReveal disableEntrance>{children}</AtmosphericReveal>
-      </main>
+      <ScphNavbar email={footerData.contactEmail} />
+      <main className="min-h-[65vh]">{children}</main>
       <ScphFooter data={footerData} />
     </>
   );

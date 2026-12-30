@@ -13,7 +13,7 @@ interface SectionWrapperProps {
   /** "default" = white bg, "muted" = subtle tinted bg, "dark" = brand dark bg */
   background?: "default" | "muted" | "dark";
   id?: string;
-  /** Enable scroll-triggered reveal animation (default: true for both scph and gtp) */
+  /** Enable scroll-triggered reveal animation (default: GTP only) */
   scrollReveal?: boolean;
 }
 
@@ -23,7 +23,7 @@ const accentClasses: Record<Theme, string> = {
 };
 
 const titleClasses: Record<Theme, string> = {
-  scph: "text-scph-blue",
+  scph: "text-scph-blue-dark",
   gtp: "text-gtp-dark-teal",
 };
 
@@ -33,7 +33,7 @@ const subtitleClasses: Record<Theme, string> = {
 };
 
 const mutedBgClasses: Record<Theme, string> = {
-  scph: "bg-scph-blue/5",
+  scph: "bg-[#f0f7f6]",
   // Opaque surface: transparent /5 tints disappear on GTP layout’s dark-teal <main>,
   // which made dark-teal headings effectively invisible.
   gtp: "bg-slate-100",
@@ -53,7 +53,7 @@ export function SectionWrapper({
   contentClassName,
   background = "default",
   id,
-  scrollReveal = true,
+  scrollReveal = theme === "gtp",
 }: SectionWrapperProps) {
   const bgClass =
     background === "muted"
@@ -75,7 +75,7 @@ export function SectionWrapper({
             <div
               className={cn(
                 "mb-4 flex items-center gap-3",
-                isDark ? "text-white/60" : subtitleClasses[theme]
+                isDark ? "text-white/60" : subtitleClasses[theme],
               )}
             >
               <span className="h-px w-8 bg-current opacity-60 shrink-0" />
@@ -89,7 +89,8 @@ export function SectionWrapper({
               <h2
                 className={cn(
                   "font-heading text-3xl font-bold leading-tight md:text-4xl lg:text-5xl",
-                  isDark ? "text-white" : titleClasses[theme]
+                  theme === "scph" && "font-semibold tracking-tight",
+                  isDark ? "text-white" : titleClasses[theme],
                 )}
               >
                 {title}
@@ -97,7 +98,8 @@ export function SectionWrapper({
               <div
                 className={cn(
                   "mt-4 h-1 w-20 rounded-full",
-                  isDark ? "bg-white/30" : accentClasses[theme]
+                  theme === "scph" && "hidden",
+                  isDark ? "bg-white/30" : accentClasses[theme],
                 )}
               />
             </div>
@@ -113,6 +115,7 @@ export function SectionWrapper({
       id={id}
       className={cn(
         "py-20 px-4 md:px-6 lg:px-8 md:py-28",
+        theme === "scph" && "px-[6vw] py-12 md:px-[6vw] md:py-20 lg:px-[6vw]",
         (isGtpDark || isGtpDefault || isGtpMuted) && "relative overflow-hidden",
         bgClass,
         className,
@@ -161,6 +164,7 @@ export function SectionWrapper({
       <div
         className={cn(
           "mx-auto max-w-7xl overflow-visible",
+          theme === "scph" && "max-w-[84rem]",
           (isGtpDark || isGtpDefault || isGtpMuted) && "relative z-10",
           contentClassName,
         )}

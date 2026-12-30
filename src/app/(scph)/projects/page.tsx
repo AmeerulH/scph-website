@@ -1,6 +1,6 @@
+import { ScphPageHero } from "@/components/sections/heroes";
 import type { Metadata } from "next";
 import { SCPH_PROJECTS_PLACEHOLDER_DESCRIPTION } from "@/data/scph-placeholder-pages-defaults";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
 import { RenderSectionBlocks } from "@/components/sections/render-section-block";
 import { getScphProjectsPage } from "@/sanity/scph-pages";
 import { sectionBlocksMayRender } from "@/sanity/section-block-types";
@@ -28,7 +28,7 @@ export default async function ProjectsPage() {
   if (sectionBlocksMayRender(sections)) {
     return (
       <>
-        <div className="pt-24" />
+        <ScphPageHero title={title} eyebrow="Our work" photo="river" />
         <RenderSectionBlocks blocks={sections} />
       </>
     );
@@ -37,10 +37,11 @@ export default async function ProjectsPage() {
   const customDesc = cms?.placeholderDescription?.trim();
 
   return (
-    <PlaceholderPage
+    <ScphPageHero
       title={title}
-      description={customDesc || SCPH_PROJECTS_PLACEHOLDER_DESCRIPTION}
-      theme="scph"
+      lede={customDesc || SCPH_PROJECTS_PLACEHOLDER_DESCRIPTION}
+      eyebrow="Coming soon"
+      photo="river"
     />
   );
 }
