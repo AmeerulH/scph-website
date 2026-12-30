@@ -47,25 +47,22 @@ async function main() {
     await expect(material).toHaveCSS("backdrop-filter", /blur\(20px\)/);
     await expect(nav.getByRole("button")).toHaveCount(0);
     await expect(nav.getByRole("listitem")).toHaveText([
-      "Home",
       "About Us",
-      "Knowledge & Learning",
-      "Programmes & Partnerships",
-      "Impact & Influence",
+      "Our Work",
       "Resources",
-      "Community",
-      "Conferences",
+      "Get Involved",
       "Contact Us",
     ]);
-    await expect(nav.getByRole("link", { name: "Community", exact: true })).toHaveAttribute("href", "/network");
+    const homeLogo = page.locator("header").getByRole("link", { name: "SCPH home" });
+    await expect(homeLogo).toHaveAttribute("href", "/");
 
-    for (const width of [1280, 1536, 1440]) {
+    for (const width of [1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(nav).toBeVisible();
       await expect.poll(() => nav.evaluate((menu) => {
         const bar = menu.closest("[data-scrolled]")?.getBoundingClientRect();
         const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('[data-slot="navigation-menu-item"] > a'));
-        return links.length === 9 && links.every((link) => {
+        return links.length === 5 && links.every((link) => {
           const label = Array.from(link.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
           if (!label || !bar) return false;
           const range = document.createRange();
@@ -76,23 +73,25 @@ async function main() {
       })).toBe(true);
     }
 
-    const conferenceTrigger = nav.getByRole("link", { name: "Conferences", exact: true });
-    await expect(conferenceTrigger).toHaveAttribute("href", "/events/gtp-2026/about");
+    const involved = nav.getByRole("link", { name: "Get Involved", exact: true });
+    await expect(involved).toHaveAttribute("href", "/network");
     await page.keyboard.press("Tab");
-    await conferenceTrigger.focus();
-    await expect(conferenceTrigger).toHaveCSS("outline-width", "2px");
+    await involved.focus();
+    await expect(involved).toHaveCSS("outline-width", "2px");
     const eventsLink = nav.getByRole("link", { name: "All events" });
     await expect(eventsLink).toBeVisible();
-    await conferenceTrigger.press("ArrowDown");
-    await expect(nav.getByRole("link", { name: /GTP 2026/ })).toBeFocused();
+    await expect(nav.getByRole("link", { name: /GTP 2026/ })).toHaveAttribute("href", "/events/gtp-2026/about");
+    await expect(nav.getByRole("link", { name: /PHAM 2024/ })).toHaveAttribute("target", "_blank");
+    await involved.press("ArrowDown");
+    await expect(nav.getByRole("link", { name: "Networks" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(eventsLink).toHaveCount(0);
-    await expect(conferenceTrigger).toBeFocused();
-    await conferenceTrigger.press("ArrowDown");
-    await expect(nav.getByRole("link", { name: /GTP 2026/ })).toBeFocused();
+    await expect(involved).toBeFocused();
+    await involved.press("ArrowDown");
+    await expect(nav.getByRole("link", { name: "Networks" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(eventsLink).toHaveCount(0);
-    await nav.getByRole("link", { name: "Community", exact: true }).hover();
+    await involved.hover();
     await expect(nav.getByRole("link", { name: "Journalist workshops" })).toBeVisible();
     await expect(page).toHaveURL(`${origin}/`);
     await page.mouse.move(0, 0);
@@ -145,7 +144,7 @@ async function main() {
     const drawer = page.getByRole("dialog");
     expect(await drawer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     const mobile = page.getByRole("navigation", { name: "Mobile" });
-    await mobile.getByRole("button", { name: "Expand Community menu" }).click();
+    await mobile.getByRole("button", { name: "Expand Get Involved menu" }).click();
     await mobile.getByRole("link", { name: "Community hub" }).click();
     await expect(page).toHaveURL(/\/network\/community-hub$/);
     await expect(mobile).toHaveCount(0);
@@ -193,13 +192,15 @@ async function main() {
     await expect(profileTrigger).toBeFocused();
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    const research = nav.getByRole("link", { name: "Knowledge & Learning", exact: true });
-    await research.hover();
+    const work = nav.getByRole("link", { name: "Our Work", exact: true });
+    await work.hover();
+    await expect(nav.getByRole("link", { name: "Knowledge & Learning", exact: true })).toHaveAttribute("href", "/research");
+    await expect(nav.getByRole("link", { name: "Impact & Influence", exact: true })).toHaveAttribute("href", "/projects");
     await expect(nav.getByRole("link", { name: "Planetary Health Assessment" })).toBeVisible();
-    await research.locator("svg").click();
-    await expect(page).toHaveURL(/\/research$/);
-    await expect(research).toHaveAttribute("aria-expanded", "false");
-    await nav.getByRole("link", { name: "Community", exact: true }).press("Enter");
+    await work.locator("svg").click();
+    await expect(page).toHaveURL(/\/programmes$/);
+    await expect(work).toHaveAttribute("aria-expanded", "false");
+    await involved.press("Enter");
     await expect(page).toHaveURL(/\/network$/);
 
     await page.goto(`${origin}/about-us#foundation`);
@@ -209,7 +210,7 @@ async function main() {
     await page.goto(`${origin}/media`, { waitUntil: "domcontentloaded" });
     const heroHomeLink = page.getByRole("main").getByRole("link", { name: "Home", exact: true });
     await expect(heroHomeLink).toHaveCount(0);
-    await expect(nav.getByRole("link", { name: "Home", exact: true })).toBeVisible();
+    await expect(homeLogo).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(heroHomeLink).toBeVisible();
 

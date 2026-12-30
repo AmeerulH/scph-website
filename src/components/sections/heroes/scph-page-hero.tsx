@@ -30,7 +30,7 @@ export function ScphPageHero({
       <div className="min-w-0 md:pr-6">
         <Link
           href="/"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium hover:underline xl:[@media(hover:hover)]:hidden"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium hover:underline lg:[@media(hover:hover)]:hidden"
         >
           <ArrowLeft size={16} aria-hidden="true" /> Home
         </Link>
