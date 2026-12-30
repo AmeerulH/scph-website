@@ -87,7 +87,8 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
                 alt={data.logo.alt}
                 width={logoSizes.width}
                 height={logoSizes.height}
-                className="h-auto w-auto"
+                className="h-auto max-w-full object-contain object-left"
+                style={{ aspectRatio: `${logoSizes.width} / ${logoSizes.height}` }}
                 unoptimized={
                   logoRemote && data.logo.src.toLowerCase().includes(".svg")
                 }
@@ -203,6 +204,7 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
                   width={bottomSizes.width}
                   height={bottomSizes.height}
                   className="h-12 w-auto max-w-[min(90vw,22rem)] object-contain mix-blend-lighten sm:h-14 md:h-16"
+                  style={{ aspectRatio: `${bottomSizes.width} / ${bottomSizes.height}` }}
                   unoptimized={
                     bottomRemote &&
                     data.bottomLogo.src.toLowerCase().includes(".svg")

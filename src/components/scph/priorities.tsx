@@ -4,12 +4,14 @@ import { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ArrowRight } from "lucide-react";
+import styles from "./coast.module.css";
 
 type Priority = {
   id: string;
   title: string;
   description: string;
   image: string;
+  blurDataURL?: string;
 };
 
 export function Priorities({
@@ -19,11 +21,14 @@ export function Priorities({
   items: Priority[];
   href: string;
 }) {
-  const [active, setActive] = useState(0);
-  const [expanded, setExpanded] = useState(true);
+  const [{ active, expanded, animate }, setSelection] = useState({
+    active: 0,
+    expanded: true,
+    animate: false,
+  });
   const group = useId();
   return (
-    <div className="grid items-center gap-7 md:grid-cols-2 lg:gap-20">
+    <div data-priority-motion={animate} className="grid items-start gap-7 md:grid-cols-2 lg:gap-20">
       <div data-coast-item className="relative aspect-[16/10] overflow-hidden rounded-md bg-scph-blue/5 md:aspect-[5/4]">
         {items.map((item, i) => (
           <Image
@@ -32,7 +37,10 @@ export function Priorities({
             fill
             alt=""
             sizes="(max-width: 767px) 88vw, (max-width: 1440px) 42vw, 600px"
-            className={`object-cover motion-safe:transition-opacity motion-safe:duration-200 motion-safe:ease-(--ease-out-strong) ${i === active ? "opacity-100" : "opacity-0"}`}
+            style={{ objectFit: "cover" }}
+            placeholder={item.blurDataURL ? "blur" : undefined}
+            blurDataURL={item.blurDataURL}
+            className={`${styles.priorityImage} ${i === active ? "opacity-100" : "opacity-0"}`}
           />
         ))}
       </div>
@@ -48,11 +56,10 @@ export function Priorities({
                   type="button"
                   aria-expanded={open}
                   aria-controls={id}
-                  onClick={() => {
-                    setActive(i);
-                    setExpanded(!open);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-4 py-5 text-left font-heading text-lg leading-tight font-semibold tracking-tight text-scph-blue-dark hover:text-scph-dark-green lg:text-2xl"
+                  onClick={(event) =>
+                    setSelection({ active: i, expanded: !open, animate: event.detail > 0 })
+                  }
+                  className="flex w-full cursor-pointer items-center gap-4 py-5 text-left font-heading text-lg leading-tight font-semibold tracking-tight text-scph-blue-dark hover:text-scph-dark-green focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-scph-blue lg:text-2xl"
                 >
                   <span
                     aria-hidden="true"
@@ -61,22 +68,27 @@ export function Priorities({
                     0{i + 1}
                   </span>
                   {item.title}
-                  <Icon className="ml-auto shrink-0" size={20} />
+                  <Icon aria-hidden="true" className="ml-auto shrink-0" size={20} />
                 </button>
               </h3>
               <div
-                hidden={!open}
                 id={id}
-                className="pb-6 leading-relaxed text-slate-600 sm:pl-9"
+                inert={!open}
+                data-open={open}
+                className={styles.priorityPanel}
               >
-                <p>{item.description}</p>
-                <Link
-                  href={href}
-                  className="mt-5 inline-flex items-center gap-3 font-semibold text-scph-dark-green hover:underline"
-                >
-                  {href === "/programmes" ? "View programmes" : "Learn more"}{" "}
-                  <ArrowRight size={18} />
-                </Link>
+                <div className="min-h-0 overflow-hidden">
+                  <div className="pb-6 leading-relaxed text-slate-600 sm:pl-9">
+                    <p>{item.description}</p>
+                    <Link
+                      href={href}
+                      className="mt-5 inline-flex items-center gap-3 font-semibold text-scph-dark-green hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-scph-blue"
+                    >
+                      {href === "/programmes" ? "View programmes" : "Learn more"}
+                      <ArrowRight aria-hidden="true" size={18} />
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
           );

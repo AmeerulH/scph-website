@@ -4,7 +4,8 @@ import { mergeScphMediaPage } from "@/sanity/scph-media-page-merge";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { ScphImage } from "@/components/scph/scph-image";
+import { scphImagePreviews } from "@/data/scph-image-previews";
 import { ArrowRight, ExternalLink, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionWrapper } from "@/components/shared/section-wrapper";
@@ -127,12 +128,12 @@ function AboutSection({ cms }: { cms?: ScphHomeAboutSectionData }) {
         }
         media={
           <div className="flex items-center justify-center">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md">
-              <Image
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-scph-blue/5">
+              <ScphImage
                 src="/images/scph/group-photo-2.png"
                 alt="SCPH Group Photo"
                 fill
-                className="object-cover"
+                style={{ objectFit: "cover" }}
                 sizes="(max-width: 1024px) 88vw, 45vw"
               />
             </div>
@@ -183,6 +184,7 @@ function PriorityAreasSection({
     const cmsCard = cms?.cards?.[i];
     return {
       ...p,
+      blurDataURL: scphImagePreviews[p.image],
       title: cmsCard?.title?.trim() || p.title,
       description: cmsCard?.description?.trim() || p.description,
     };

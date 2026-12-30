@@ -28,6 +28,7 @@ export interface SanityTeamMember {
   email: string;
   bio: string;
   imageUrl: string | null;
+  imagePreview: string | null;
   profileUrl: string;
   group: string;
   order: number;
@@ -41,6 +42,7 @@ const teamMembersQuery = `*[_type == "teamMember"] | order(order asc, name asc) 
   email,
   bio,
   "imageUrl": image.asset->url,
+  "imagePreview": image.asset->metadata.lqip,
   profileUrl,
   group,
   order

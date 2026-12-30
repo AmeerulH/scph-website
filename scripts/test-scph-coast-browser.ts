@@ -1,0 +1,153 @@
+import { chromium, type Browser } from "playwright";
+import { expect } from "playwright/test";
+
+async function checkImagePlaceholder(
+  browser: Browser,
+  url: string,
+  imagePath: string,
+  width: number,
+) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  let release!: () => void;
+  const imageGate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(
+    (requestUrl) => requestUrl.pathname === "/_next/image" && requestUrl.searchParams.get("url") === imagePath,
+    async (route) => {
+      await imageGate;
+      await route.continue();
+    },
+  );
+  try {
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    const image = page.locator(`main img[src*="${encodeURIComponent(imagePath)}"]`).first();
+    await expect(image).toHaveCSS("background-image", /data:image/);
+    await image.scrollIntoViewIfNeeded();
+    expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(0);
+    const size = () => image.evaluate(({ clientWidth, clientHeight }) => [clientWidth, clientHeight]);
+    const before = await size();
+    release();
+    await expect(image).toHaveCSS("background-image", "none", { timeout: 15_000 });
+    expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    expect(await size()).toEqual(before);
+  } finally {
+    release();
+    await page.close();
+  }
+}
+
+async function main() {
+  const browser = await chromium.launch({ channel: "chrome" });
+  const origin = process.env.SCPH_COAST_TEST_ORIGIN ?? "http://127.0.0.1:3007";
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(origin, { waitUntil: "domcontentloaded" });
+
+    const nav = page.getByRole("navigation", { name: "Main", exact: true });
+    const material = page.locator("header [data-scrolled]");
+    await expect(material).toHaveCSS("backdrop-filter", /blur\(20px\)/);
+    await expect(nav.getByRole("button", { name: "Conferences" })).toBeVisible();
+    await expect(nav.getByRole("listitem")).toHaveText([
+      "About Us",
+      "Programmes",
+      "Research",
+      "Media",
+      "Community",
+      "Conferences",
+    ]);
+    await expect(nav.getByRole("link", { name: "Community", exact: true })).toHaveAttribute("href", "/network");
+
+    const conferenceTrigger = nav.getByRole("button", { name: "Conferences" });
+    await page.keyboard.press("Tab");
+    await conferenceTrigger.focus();
+    await expect(conferenceTrigger).toHaveCSS("outline-width", "2px");
+    await conferenceTrigger.press("Enter");
+    const eventsLink = nav.getByRole("link", { name: "All events" });
+    await expect(eventsLink).toBeVisible();
+    await conferenceTrigger.press("ArrowDown");
+    await expect(nav.getByRole("link", { name: /GTP 2026/ })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(eventsLink).toHaveCount(0);
+    await expect(conferenceTrigger).toBeFocused();
+    await nav.getByRole("button", { name: "Community links" }).hover();
+    await expect(nav.getByRole("link", { name: "Journalist workshops" })).toBeVisible();
+    await page.mouse.move(0, 0);
+
+    const waitingItems = page.locator('main [class*="waiting"]');
+    const waiting = waitingItems.first();
+    await expect(waiting).toHaveCSS("opacity", "0");
+    // Keep an element handle so the assertion follows this item after its class changes.
+    const target = await waiting.elementHandle();
+    if (!target) throw new Error("Missing below-fold reveal target");
+    const position = (inset: number) => target.evaluate((element, depth) => {
+      scrollBy({ top: element.getBoundingClientRect().top - innerHeight + depth, behavior: "instant" });
+    }, inset);
+    await position(24);
+    await page.evaluate(() => new Promise(requestAnimationFrame).then(() => new Promise(requestAnimationFrame)));
+    expect(await target.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
+    await position(104);
+    await expect.poll(() => target.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
+    await position(-24);
+    await position(104);
+    expect(await target.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
+
+    const priorities = page.locator("[data-priority-motion]");
+    const toggles = priorities.getByRole("button");
+    const first = toggles.nth(0);
+    const second = toggles.nth(1);
+    const firstPanel = priorities.locator("[data-open]").nth(0);
+    const secondPanel = priorities.locator("[data-open]").nth(1);
+    await expect(first).toHaveAttribute("aria-expanded", "true");
+    await second.click();
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    await expect(firstPanel).toHaveAttribute("inert", "");
+    await expect(secondPanel).toHaveCSS("transition-duration", "0.2s");
+    await second.click();
+    await expect(secondPanel).toHaveAttribute("inert", "");
+    await first.press("Enter");
+    await expect(firstPanel).toHaveCSS("transition-duration", "0s");
+    await expect(first).toHaveAttribute("aria-expanded", "true");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(priorities).toBeAttached();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await expect(waitingItems).toHaveCount(0);
+    await second.click();
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    expect(await secondPanel.evaluate((panel) => panel.getAnimations())).toHaveLength(0);
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const drawer = page.getByRole("dialog");
+    expect(await drawer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    const mobile = page.getByRole("navigation", { name: "Mobile" });
+    await mobile.getByRole("button", { name: "Expand Community menu" }).click();
+    await mobile.getByRole("link", { name: "Community hub" }).click();
+    await expect(page).toHaveURL(/\/network\/community-hub$/);
+    await expect(mobile).toHaveCount(0);
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(mobile.getByRole("link", { name: "Community hub" })).toHaveAttribute("aria-current", "page");
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+    });
+    await expect(material).toHaveCSS("backdrop-filter", "none");
+    await Promise.all([
+      checkImagePlaceholder(browser, origin, "/images/gtp/carousel/pexels-pok-rie-33563-2049422.jpg", 1440),
+      checkImagePlaceholder(browser, `${origin}/network`, "/images/scph/group-photo-2.png", 390),
+      checkImagePlaceholder(browser, origin, "/images/gtp/conference/river.webp", 390),
+    ]);
+    await page.route("https://public.tableau.com/**", (route) => route.abort());
+    await page.setViewportSize({ width: 500, height: 900 });
+    await page.goto(`${origin}/planetary-health`, { waitUntil: "domcontentloaded" });
+    const tableauFrame = page.locator('[style*="--scph-viz-mobile-height"]');
+    await expect(tableauFrame).toHaveCSS("min-height", "1027px");
+    console.log("Coast glass navigation, viewport reveals, accordion, accessibility preferences, and slow-image checks passed");
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

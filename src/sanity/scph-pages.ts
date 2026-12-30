@@ -47,12 +47,14 @@ const aboutBandsProjection = `{
     image1 {
       alt,
       caption,
-      "assetUrl": asset->url
+      "assetUrl": asset->url,
+      "preview": asset->metadata.lqip
     },
     image2 {
       alt,
       caption,
-      "assetUrl": asset->url
+      "assetUrl": asset->url,
+      "preview": asset->metadata.lqip
     }
   },
   strategy {

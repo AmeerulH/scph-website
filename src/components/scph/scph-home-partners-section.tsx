@@ -25,9 +25,9 @@ function PartnerLogoCell({ entry }: { entry: ScphHomePartnerLogoEntry }) {
       <Image
         src={entry.logoUrl}
         alt={entry.name}
-        width={160}
-        height={56}
-        className="h-11 w-auto max-w-[9rem] object-contain"
+        width={144}
+        height={44}
+        className="h-11 w-full max-w-36 object-contain"
         unoptimized={remote}
       />
     </span>

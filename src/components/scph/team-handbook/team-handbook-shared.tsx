@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ScphImage } from "@/components/scph/scph-image";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,12 +30,13 @@ export function HandbookScreenshotFigure({
       )}
     >
       <div className="flex min-h-0 flex-1 items-start justify-center bg-gray-50 p-2 sm:p-3">
-        <Image
+        <ScphImage
           src={src}
           alt={alt}
           width={width}
           height={height}
-          className="h-auto w-full object-contain object-top"
+          className="h-auto w-full"
+          style={{ objectFit: "contain", objectPosition: "top" }}
           sizes="(max-width: 896px) 100vw, 448px"
         />
       </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { ScphImage } from "@/components/scph/scph-image";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionWrapper } from "@/components/shared/section-wrapper";
@@ -46,21 +46,25 @@ export const dynamic = "force-dynamic";
 
 function FoundationDiagramSlot({
   imageUrl,
+  preview,
   alt,
   caption,
 }: {
   imageUrl: string | null;
+  preview: string | null;
   alt: string;
   caption: string;
 }) {
   return (
     <div className="relative flex aspect-square flex-1 items-center justify-center overflow-hidden rounded-2xl bg-scph-blue/5 ring-1 ring-scph-blue/10">
       {imageUrl ? (
-        <Image
+        <ScphImage
           src={imageUrl}
+          blurDataURL={preview}
           alt={alt}
           fill
-          className="object-contain p-4"
+          className="p-4"
+          style={{ objectFit: "contain" }}
           sizes="(max-width: 1024px) 100vw, 40vw"
         />
       ) : (
@@ -116,11 +120,13 @@ function OurFoundationSection({ data }: { data: MergedAboutFoundation }) {
           <div className="flex flex-col gap-4 lg:flex-row">
             <FoundationDiagramSlot
               imageUrl={data.image1Url}
+              preview={data.image1Preview}
               alt={data.image1Alt}
               caption={data.image1Caption}
             />
             <FoundationDiagramSlot
               imageUrl={data.image2Url}
+              preview={data.image2Preview}
               alt={data.image2Alt}
               caption={data.image2Caption}
             />
@@ -576,11 +582,12 @@ function SanityMemberRow({ member, isLast }: { member: SanityTeamMember; isLast:
       <div className="flex shrink-0 justify-center md:justify-start">
         <div className="relative flex h-36 w-36 items-center justify-center overflow-hidden rounded-2xl bg-scph-blue/8 ring-1 ring-scph-blue/15 md:h-44 md:w-44">
           {member.imageUrl ? (
-            <Image
+            <ScphImage
               src={member.imageUrl}
+              blurDataURL={member.imagePreview}
               alt={member.name}
               fill
-              className="object-cover object-top"
+              style={{ objectFit: "cover", objectPosition: "top" }}
               sizes="(max-width: 768px) 144px, 176px"
             />
           ) : (
@@ -693,14 +700,12 @@ function MeetTheTeamSection({
                     <div className="flex shrink-0 justify-center md:justify-start">
                       <div className="relative flex h-36 w-36 items-center justify-center overflow-hidden rounded-2xl bg-scph-blue/8 ring-1 ring-scph-blue/15 md:h-44 md:w-44">
                         {member.image ? (
-                          <Image
+                          <ScphImage
                             src={member.image}
                             alt={member.name}
                             fill
-                            className={cn(
-                              "object-cover",
-                              member.imageClassName ?? "object-top",
-                            )}
+                            className={member.imageClassName}
+                            style={{ objectFit: "cover", ...(member.imageClassName ? {} : { objectPosition: "top" }) }}
                           />
                         ) : (
                           <span className="font-heading text-2xl font-bold text-scph-blue">

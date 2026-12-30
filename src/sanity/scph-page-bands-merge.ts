@@ -86,6 +86,7 @@ export type ScphAboutFoundationImageCms = {
   alt?: string | null;
   caption?: string | null;
   assetUrl?: string | null;
+  preview?: string | null;
 } | null;
 
 export type ScphAboutFoundationCms = {
@@ -133,10 +134,12 @@ export function mergeAboutFoundation(cms: ScphAboutFoundationCms | null | undefi
       eyebrow: d.eyebrow,
       heading: d.heading,
       body: d.body,
-      image1Url: d.image1FallbackSrc,
+      image1Url: null,
+      image1Preview: null,
       image1Alt: d.image1Alt,
       image1Caption: d.image1Caption,
-      image2Url: d.image2FallbackSrc,
+      image2Url: null,
+      image2Preview: null,
       image2Alt: d.image2Alt,
       image2Caption: d.image2Caption,
     };
@@ -148,9 +151,11 @@ export function mergeAboutFoundation(cms: ScphAboutFoundationCms | null | undefi
     heading: pickStr(cms.heading, d.heading),
     body: pickStr(cms.body, d.body),
     image1Url: url1,
+    image1Preview: cms.image1?.preview ?? null,
     image1Alt: pickStr(cms.image1?.alt, d.image1Alt),
     image1Caption: pickStr(cms.image1?.caption, d.image1Caption),
     image2Url: url2,
+    image2Preview: cms.image2?.preview ?? null,
     image2Alt: pickStr(cms.image2?.alt, d.image2Alt),
     image2Caption: pickStr(cms.image2?.caption, d.image2Caption),
   };

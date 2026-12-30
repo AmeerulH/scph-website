@@ -19,8 +19,8 @@ export default async function ScphLayout({
   const footerData = await getMergedScphFooter();
   return (
     <>
-      <ScphNavbar email={footerData.contactEmail} />
-      <main className="min-h-[65vh]">
+      <ScphNavbar />
+      <main className="min-h-[65vh] pt-16">
         <CoastMotion>{children}</CoastMotion>
       </main>
       <ScphFooter data={footerData} />

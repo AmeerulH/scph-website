@@ -1,5 +1,5 @@
 import { CoastReveal } from "@/components/scph/coast-reveal";
-import Image from "next/image";
+import { ScphImage } from "@/components/scph/scph-image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type {
@@ -45,12 +45,13 @@ export function ScphHero({
           </div>
         </div>
         <figure className={styles.coast}>
-          <Image
+          <ScphImage
             src="/images/gtp/carousel/pexels-pok-rie-33563-2049422.jpg"
             alt="Waves breaking on a rocky coastline"
             fill
-            priority
+            preload
             sizes="(max-width: 768px) 94vw, (max-width: 1848px) 45vw, 832px"
+            style={{ objectFit: "cover" }}
           />
           <svg
             aria-hidden="true"

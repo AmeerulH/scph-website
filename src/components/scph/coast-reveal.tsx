@@ -36,20 +36,25 @@ export function CoastReveal({
     const group = root.current;
     if (!group || !coast || reduced || !window.IntersectionObserver) return;
 
-    const observer = new IntersectionObserver((entries) => {
-      let order = 0;
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const item = entry.target as HTMLElement;
-        observer.unobserve(item);
-        if (!item.classList.contains(styles.waiting)) continue;
-        item.style.setProperty(
-          "--coast-delay",
-          Math.min(order++, 3) * 55 + "ms",
-        );
-        item.classList.replace(styles.waiting, styles.enter);
-      }
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const item = entry.target as HTMLElement;
+          observer.unobserve(item);
+          if (!item.classList.contains(styles.waiting)) continue;
+          item.style.setProperty(
+            "--coast-delay",
+            Math.min(order++, 3) * 55 + "ms",
+          );
+          item.classList.replace(styles.waiting, styles.enter);
+        }
+      },
+      // Use a viewport inset rather than a percentage of the target: tall
+      // CMS blocks should reveal at the same depth as compact rows.
+      { rootMargin: "0px 0px -72px 0px" },
+    );
 
     const targets: HTMLElement[] = [];
     for (const child of group.children) {

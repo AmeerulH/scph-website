@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import styles from "@/components/scph/coast.module.css";
+import { ScphImage } from "@/components/scph/scph-image";
 
 const photos = {
   forest: "/images/gtp/forest-bg.webp",
@@ -39,13 +39,13 @@ export function ScphPageHero({
         {lede && <p className={styles.copy}>{lede}</p>}
       </div>
       <div className={styles.landscape}>
-        <Image
+        <ScphImage
           src={photos[photo]}
           alt=""
-          priority
+          preload
           fill
           sizes="(max-width: 768px) 88vw, (max-width: 1527px) 42vw, 632px"
-          className="object-cover"
+          style={{ objectFit: "cover" }}
         />
       </div>
     </div>
