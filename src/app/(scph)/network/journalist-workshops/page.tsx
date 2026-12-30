@@ -1,3 +1,4 @@
+import { SearchList } from "@/components/scph/search-list";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ScphPageHero } from "@/components/sections/heroes";
@@ -70,7 +71,9 @@ export default async function JournalistWorkshopsPage() {
     }));
 
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get(JOURNALIST_WORKSHOP_SESSION_COOKIE)?.value;
+  const sessionToken = cookieStore.get(
+    JOURNALIST_WORKSHOP_SESSION_COOKIE,
+  )?.value;
   const secret = process.env.JOURNALIST_WORKSHOP_SESSION_SECRET?.trim();
   const session =
     sessionToken && secret && secret.length >= 16
@@ -79,7 +82,9 @@ export default async function JournalistWorkshopsPage() {
 
   const unlockedLabel =
     session &&
-    (data?.workshops ?? []).find((w) => w.slug?.current === session.slug)?.title?.trim();
+    (data?.workshops ?? [])
+      .find((w) => w.slug?.current === session.slug)
+      ?.title?.trim();
 
   let driveTree: Awaited<ReturnType<typeof driveWalkFolderTree>> | null = null;
   let driveLoadFailed = false;
@@ -105,6 +110,7 @@ export default async function JournalistWorkshopsPage() {
   return (
     <>
       <ScphPageHero
+        photo="leaves"
         eyebrow="Network · Community"
         title={pageTitle}
         lede={intro}
@@ -112,6 +118,7 @@ export default async function JournalistWorkshopsPage() {
 
       <SectionWrapper
         theme="scph"
+        scrollReveal={false}
         background="muted"
         title={session ? "Your workshop materials" : "Access"}
         subtitle={
@@ -126,10 +133,13 @@ export default async function JournalistWorkshopsPage() {
             {driveLoadFailed ? (
               <Card className="border-destructive/30 shadow-sm">
                 <CardHeader>
-                  <CardTitle className="text-destructive">Could not load files</CardTitle>
+                  <CardTitle className="text-destructive">
+                    Could not load files
+                  </CardTitle>
                   <CardDescription>
-                    Google Drive did not respond or the service account cannot read this folder.
-                    Try again in a moment, or contact the SCPH team if this keeps happening.
+                    Google Drive did not respond or the service account cannot
+                    read this folder. Try again in a moment, or contact the SCPH
+                    team if this keeps happening.
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -144,14 +154,10 @@ export default async function JournalistWorkshopsPage() {
           <div className="space-y-8">
             {workshopsPublic.length > 0 ? (
               <div>
-                <p className="text-sm font-medium text-scph-dark-green">
+                <p className="mb-4 text-sm font-medium text-scph-dark-green">
                   Workshops on this page (each uses its own code):
                 </p>
-                <ul className="mt-2 list-inside list-disc text-sm text-muted-foreground">
-                  {workshopsPublic.map((w) => (
-                    <li key={w.key}>{w.title}</li>
-                  ))}
-                </ul>
+                <SearchList kind="workshops" items={workshopsPublic} />
               </div>
             ) : null}
             <Card className="shadow-sm">
@@ -160,7 +166,8 @@ export default async function JournalistWorkshopsPage() {
                   Unlock with your code
                 </CardTitle>
                 <CardDescription>
-                  Codes are not your Sunway login — use the workshop code you were given.
+                  Codes are not your Sunway login — use the workshop code you
+                  were given.
                 </CardDescription>
               </CardHeader>
               <CardContent>

@@ -6,12 +6,16 @@ import type {
   ScphResearchPageBandsCms,
 } from "./scph-page-bands-merge";
 import type { ScphMediaPageCms } from "./scph-media-page-merge";
+import {
+  scphAboutContentProjection,
+  type ScphAboutContentCms,
+} from "./scph-about-content";
 
 export type ScphSectionsOnlyData = {
   sections: SectionBlock[] | null;
 };
 
-export type ScphAboutPageData = ScphAboutPageBandsCms;
+export type ScphAboutPageData = ScphAboutPageBandsCms & ScphAboutContentCms;
 
 export type ScphResearchPageData = ScphResearchPageBandsCms;
 
@@ -47,12 +51,14 @@ const aboutBandsProjection = `{
     image1 {
       alt,
       caption,
-      "assetUrl": asset->url
+      "assetUrl": asset->url,
+      "preview": asset->metadata.lqip
     },
     image2 {
       alt,
       caption,
-      "assetUrl": asset->url
+      "assetUrl": asset->url,
+      "preview": asset->metadata.lqip
     }
   },
   strategy {
@@ -73,6 +79,7 @@ const aboutBandsProjection = `{
     placeholderTitle,
     placeholderBody
   },
+  ${scphAboutContentProjection},
   sections
 }`;
 
@@ -164,6 +171,8 @@ async function fetchSectionsPage(
 export async function getScphAboutPage(): Promise<ScphAboutPageData | null> {
   return client.fetch<ScphAboutPageData | null>(
     `*[_type == "scphAboutPage"][0] ${aboutBandsProjection}`,
+    {},
+    { perspective: "published" },
   );
 }
 
@@ -203,6 +212,8 @@ export async function getScphMeetTheTeamPage(): Promise<ScphMeetTheTeamPageData 
       introBlurb,
       showGetInvolvedCta
     }`,
+    {},
+    { perspective: "published" },
   );
 }
 

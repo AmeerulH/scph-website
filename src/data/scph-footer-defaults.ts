@@ -10,14 +10,14 @@ export const SCPH_FOOTER_LOGO_DEFAULT = {
   src: "/images/scph/logo-mixcolor.png",
   alt: "Sunway Centre for Planetary Health",
   width: 180,
-  height: 60,
+  height: 48,
 } as const;
 
 export const SCPH_FOOTER_BOTTOM_LOGO_DEFAULT = {
   src: "/images/gtp/logos/sunway-uni-white.png",
   alt: "Sunway University",
   width: 360,
-  height: 120,
+  height: 180,
 } as const;
 
 export const scphFooterDefaultTagline =

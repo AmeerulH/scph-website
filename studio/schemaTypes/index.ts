@@ -43,6 +43,7 @@ import {scphFooterType} from './scphFooterType'
 import {scphHomePageType} from './scphHomePageType'
 import {scphJournalistWorkshopsPageType} from './scphJournalistWorkshopsPageType'
 import {scphMeetTheTeamPageType} from './scphMeetTheTeamPageType'
+import {scphPriorityType} from './scphPriorityType'
 import {scphSectionPageTypes} from './scphSectionsPageTypes'
 import {
   scphHomeObjectTypes,
@@ -107,6 +108,7 @@ export const schemaTypes = [
   scphFooterType,
   gtp2026FooterType,
   scphHomePageType,
+  scphPriorityType,
   scphMeetTheTeamPageType,
   scphJournalistWorkshopsPageType,
   ...scphSectionPageTypes,

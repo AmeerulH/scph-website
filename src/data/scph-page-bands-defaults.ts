@@ -5,15 +5,13 @@ import type {
 
 /** Raw band shapes (no React icons) — merged in `scph-page-bands-merge`. */
 
-/** Used when no About page document exists in Sanity (local repo imagery). */
+/** Default copy for the About page foundation band. */
 export type ScphAboutFoundationDefaults = {
   eyebrow: string;
   heading: string;
   body: string;
-  image1FallbackSrc: string;
   image1Alt: string;
   image1Caption: string;
-  image2FallbackSrc: string;
   image2Alt: string;
   image2Caption: string;
 };
@@ -24,10 +22,8 @@ export const SCPH_ABOUT_FOUNDATION_DEFAULTS: ScphAboutFoundationDefaults = {
   body: `A planetary health approach to human development recognises that humankind has made significant progress in many ways with the industrial, green and technological revolutions as examples. But these development gains are now being offset by increasingly obvious disruption to the health of the planet.
 
 We can see this in depleted biodiversity, changing land use and cover, a massive increase in air pollution, shortages of natural resources, and the resulting damage to our lived environment — most clearly demonstrated through recent pandemic and disease outbreaks and the climate emergency.`,
-  image1FallbackSrc: "/images/scph/ph-diagram.png",
   image1Alt: "Planetary Health Diagram",
   image1Caption: "PH Diagram",
-  image2FallbackSrc: "/images/scph/wedding-cake.png",
   image2Alt: "Wedding Cake Diagram",
   image2Caption: "Wedding Cake",
 };

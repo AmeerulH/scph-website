@@ -1,6 +1,6 @@
+import { ScphPageHero } from "@/components/sections/heroes";
 import type { Metadata } from "next";
 import { SCPH_COMMUNITY_HUB_PLACEHOLDER_DESCRIPTION } from "@/data/scph-placeholder-pages-defaults";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
 
 export const metadata: Metadata = {
   title: "Community hub",
@@ -20,11 +20,11 @@ export const dynamic = "force-dynamic";
 export default function CommunityHubPage() {
   return (
     <>
-      <div className="pt-24" />
-      <PlaceholderPage
+      <ScphPageHero
         title="Community hub"
-        description={SCPH_COMMUNITY_HUB_PLACEHOLDER_DESCRIPTION}
-        theme="scph"
+        lede={SCPH_COMMUNITY_HUB_PLACEHOLDER_DESCRIPTION}
+        eyebrow="Coming soon"
+        photo="team"
       />
     </>
   );

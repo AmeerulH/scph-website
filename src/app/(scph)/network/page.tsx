@@ -243,6 +243,7 @@ export default function NetworkPage() {
   return (
     <>
       <ScphPageHero
+        photo="team"
         eyebrow="Network"
         title="Join the Planetary Health Community"
         lede="The global planetary health community is a diverse group of people committed to contributing to a healthier future through policy reforms, research, innovative solutions, advocacy efforts, and more."

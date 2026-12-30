@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ScphImage } from "@/components/scph/scph-image";
 import Link from "next/link";
 import { ArrowRight, Download, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -77,14 +77,13 @@ export function Gtp2026HomeSection({
           }
           media={
             <div className="flex flex-col items-center gap-5">
-              <div className="mx-auto w-full max-w-50 overflow-hidden rounded-2xl shadow-lg ring-1 ring-scph-blue/10">
-                <Image
+              <div className="relative mx-auto aspect-[480/679] w-full max-w-50 overflow-hidden rounded-2xl bg-scph-blue/5 shadow-lg ring-1 ring-scph-blue/10">
+                <ScphImage
                   src="/images/gtp/report-cover.avif"
                   alt="Global Tipping Points 2025 Report Cover"
-                  width={200}
-                  height={266}
-                  className="h-auto w-full object-cover"
-                  sizes="(max-width: 1024px) min(100vw, 42rem), 200px"
+                  fill
+                  style={{ objectFit: "contain" }}
+                  sizes="200px"
                 />
               </div>
               <Button variant="scph" size="default" asChild>

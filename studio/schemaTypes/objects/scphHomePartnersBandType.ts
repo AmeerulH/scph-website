@@ -1,7 +1,7 @@
 import {defineField, defineType} from 'sanity'
 
 /**
- * Partners marquee + notice on SCPH home (`/`).
+ * Funders and manually scrollable partners on SCPH home (`/`).
  * Reuses `gtpAboutSponsorLogo` for each row (name, image, optional URL) like GTP About sponsors.
  */
 export const scphHomePartnersBandType = defineType({
@@ -11,11 +11,18 @@ export const scphHomePartnersBandType = defineType({
   fields: [
     defineField({
       name: 'showBand',
-      title: 'Show partners band on home page',
+      title: 'Show funders and partners on home page',
       type: 'boolean',
       initialValue: true,
       description:
-        'When on, the band appears only if at least one partner has both logo and name. When off, the band is hidden.',
+        'Each row appears only when it has at least one entry with a name and a logo.',
+    }),
+    defineField({
+      name: 'funders',
+      title: 'Funder logos',
+      type: 'array',
+      of: [{type: 'gtpAboutSponsorLogo'}],
+      description: 'Optional. Shown in a static Funded By row above the partners.',
     }),
     defineField({
       name: 'title',
@@ -35,24 +42,26 @@ export const scphHomePartnersBandType = defineType({
       type: 'array',
       of: [{type: 'gtpAboutSponsorLogo'}],
       description:
-        'Add as many as needed; they appear in the scrolling strip. If empty, placeholder tiles are shown.',
+        'Shown in a manually scrollable row. Leave empty to hide the Partners row.',
     }),
     defineField({
       name: 'noticeBeforeLink',
       title: 'Notice (before link)',
       type: 'text',
       rows: 2,
+      hidden: true,
     }),
     defineField({
       name: 'noticeLinkText',
       title: 'Link text',
       type: 'string',
+      hidden: true,
     }),
     defineField({
       name: 'noticeLinkHref',
       title: 'Link URL',
       type: 'string',
-      description: 'Path (e.g. /network) or full URL.',
+      hidden: true,
     }),
   ],
 })

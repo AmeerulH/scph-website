@@ -62,6 +62,7 @@ export default async function ResearchPage() {
   return (
     <>
       <ScphPageHero
+        photo="solar"
         eyebrow="Research"
         title={<>Planetary Health Roadmap &amp; Action Plan</>}
         lede="Bridging Planetary Health discourse between academia and action via policy, political, and civil society spaces."

@@ -1,14 +1,18 @@
 import type { MetadataRoute } from "next";
 import { ALL_PUBLIC_INDEXABLE_PATHS } from "@/lib/public-indexable-paths";
 import { getSiteUrlString } from "@/lib/site-url";
+import { getScphPriorities, scphPriorityHref } from "@/sanity/scph-priorities";
 
 const PATHS: string[] = [...ALL_PUBLIC_INDEXABLE_PATHS];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrlString();
   const lastModified = new Date();
+  const priorities = await getScphPriorities();
 
-  return PATHS.map((path) => ({
+  return [...PATHS, ...priorities.map(({ slug }) => scphPriorityHref(slug))].map((path) => ({
     url: `${base}${path}`,
     lastModified,
     changeFrequency: path === "/" ? "weekly" : "weekly",

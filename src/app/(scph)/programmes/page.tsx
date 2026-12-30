@@ -1,5 +1,5 @@
+import { ScphPageHero } from "@/components/sections/heroes";
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
 import { RenderSectionBlocks } from "@/components/sections/render-section-block";
 import { SCPH_PROGRAMMES_PLACEHOLDER_DESCRIPTION } from "@/data/scph-placeholder-pages-defaults";
 import { getScphProgrammesPage } from "@/sanity/scph-pages";
@@ -28,7 +28,7 @@ export default async function ProgrammesPage() {
   if (sectionBlocksMayRender(sections)) {
     return (
       <>
-        <div className="pt-24" />
+        <ScphPageHero title={title} eyebrow="Our work" photo="solar" />
         <RenderSectionBlocks blocks={sections} />
       </>
     );
@@ -39,10 +39,11 @@ export default async function ProgrammesPage() {
     SCPH_PROGRAMMES_PLACEHOLDER_DESCRIPTION;
 
   return (
-    <PlaceholderPage
+    <ScphPageHero
       title={title}
-      description={description}
-      theme="scph"
+      lede={description}
+      eyebrow="Coming soon"
+      photo="solar"
     />
   );
 }

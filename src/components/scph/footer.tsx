@@ -12,15 +12,14 @@ function isProbablyExternalHref(href: string): boolean {
 }
 
 function ScphFooterNavLink({ link }: { link: FooterNavLinkResolved }) {
-  const external =
-    link.openInNewTab || isProbablyExternalHref(link.href);
+  const external = link.openInNewTab || isProbablyExternalHref(link.href);
   if (external) {
     return (
       <a
         href={link.href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-sm text-white/70 transition-colors hover:text-white"
+        className="inline-flex items-center gap-1.5 text-sm text-white/85 transition-colors hover:text-white"
       >
         {link.label}
         <ExternalLink className="h-3 w-3 opacity-60" />
@@ -31,7 +30,7 @@ function ScphFooterNavLink({ link }: { link: FooterNavLinkResolved }) {
     <Link
       href={link.href}
       prefetch={false}
-      className="text-sm text-white/70 transition-colors hover:text-white"
+      className="text-sm text-white/85 transition-colors hover:text-white"
     >
       {link.label}
     </Link>
@@ -47,7 +46,7 @@ function ScphFooterLinkColumn({
 }) {
   return (
     <div>
-      <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.15em] text-white/50">
+      <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.15em] text-emerald-200">
         {title}
       </h3>
       <ul className="space-y-2.5">
@@ -79,9 +78,7 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
 
   return (
     <footer className="overflow-hidden">
-      <div className="h-2 bg-gradient-to-r from-scph-green via-scph-blue to-scph-dark-green" />
-
-      <div className="bg-scph-blue text-white">
+      <div className="bg-scph-blue-dark text-white">
         <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
           <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
             <div className="max-w-sm">
@@ -90,10 +87,13 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
                 alt={data.logo.alt}
                 width={logoSizes.width}
                 height={logoSizes.height}
-                className="h-auto w-auto"
-                unoptimized={logoRemote && data.logo.src.toLowerCase().includes(".svg")}
+                className="h-auto max-w-full object-contain object-left"
+                style={{ aspectRatio: `${logoSizes.width} / ${logoSizes.height}` }}
+                unoptimized={
+                  logoRemote && data.logo.src.toLowerCase().includes(".svg")
+                }
               />
-              <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-white/70">
+              <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-white/85">
                 {data.tagline}
               </p>
             </div>
@@ -106,7 +106,7 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${label} (opens in a new tab)`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all duration-200 hover:border-white/60 hover:opacity-100"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-colors duration-200 hover:border-white/60 hover:opacity-100"
                 >
                   <Image
                     src={iconSrc}
@@ -137,11 +137,11 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
             />
 
             <div className="min-w-0">
-              <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.15em] text-white/50">
+              <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.15em] text-emerald-200">
                 Contact Us
               </h3>
               <ul className="space-y-3">
-                <li className="flex items-start gap-2 text-sm text-white/70">
+                <li className="flex items-start gap-2 text-sm text-white/85">
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-scph-green" />
                   <a
                     href={`mailto:${data.contactEmail}`}
@@ -150,7 +150,7 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
                     {data.contactEmail}
                   </a>
                 </li>
-                <li className="flex items-start gap-2 text-sm text-white/70">
+                <li className="flex items-start gap-2 text-sm text-white/85">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-scph-green" />
                   <span>
                     {addressLines.map((line, i) => (
@@ -165,7 +165,7 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
                     ))}
                   </span>
                 </li>
-                <li className="flex items-start gap-2 text-sm text-white/70">
+                <li className="flex items-start gap-2 text-sm text-white/85">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-scph-green" />
                   <a
                     href={`tel:${data.phoneTel.replace(/\s/g, "")}`}
@@ -176,10 +176,10 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
                 </li>
               </ul>
 
-              <h3 className="mb-3 mt-6 text-sm font-semibold uppercase tracking-[0.15em] text-white/50">
+              <h3 className="mb-3 mt-6 text-sm font-semibold uppercase tracking-[0.15em] text-emerald-200">
                 Career Opportunities
               </h3>
-              <div className="flex items-start gap-2 text-sm text-white/70">
+              <div className="flex items-start gap-2 text-sm text-white/85">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-scph-green" />
                 <a
                   href={`mailto:${data.careerEmail}`}
@@ -193,7 +193,7 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
 
           <Separator className="my-10 bg-white/10" />
 
-          <div className="flex flex-col items-center justify-between gap-4 text-xs text-white/40 md:flex-row">
+          <div className="flex flex-col items-center justify-between gap-4 text-xs text-white/75 md:flex-row">
             <p>{data.copyrightLine}</p>
             <div className="flex flex-wrap items-center justify-center gap-3 md:justify-end">
               <span className="shrink-0">{data.partOfLabel}</span>
@@ -204,6 +204,7 @@ export function ScphFooter({ data }: { data: ScphFooterResolved }) {
                   width={bottomSizes.width}
                   height={bottomSizes.height}
                   className="h-12 w-auto max-w-[min(90vw,22rem)] object-contain mix-blend-lighten sm:h-14 md:h-16"
+                  style={{ aspectRatio: `${bottomSizes.width} / ${bottomSizes.height}` }}
                   unoptimized={
                     bottomRemote &&
                     data.bottomLogo.src.toLowerCase().includes(".svg")

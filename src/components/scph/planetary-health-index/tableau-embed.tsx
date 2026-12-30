@@ -102,7 +102,11 @@ export function TableauEmbed({ activePillar }: Props) {
   const mobileDisplay = isMobile === true ? "block" : "none";
 
   return (
-    <div ref={containerRef} className="relative w-full rounded-xl">
+    <div
+      ref={containerRef}
+      className="relative aspect-4/3 w-full rounded-xl bg-scph-blue/5 [@media(max-width:500px)]:aspect-auto [@media(max-width:500px)]:min-h-(--scph-viz-mobile-height)"
+      style={{ "--scph-viz-mobile-height": `${MOBILE_HEIGHT}px` } as React.CSSProperties}
+    >
       {/* Desktop vizes */}
       <div style={{ display: desktopDisplay }}>
         {PILLARS.map((p) => (
@@ -120,7 +124,7 @@ export function TableauEmbed({ activePillar }: Props) {
                       p.rssImage ??
                       `https://public.tableau.com/static/images/Pl/${p.workbook}/${p.sheet}/1_rss.png`
                     }
-                    style={{ border: "none" }}
+                    className="aspect-4/3 w-full object-contain"
                   />
                 </a>
               </noscript>
@@ -187,7 +191,11 @@ function MobileVizPanel({ pillar, mobileViz, active }: MobileVizPanelProps) {
         <noscript>
           <a href="#">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt={pillar.label} src={mobileViz.rssImage} style={{ border: "none" }} />
+            <img
+              alt={pillar.label}
+              src={mobileViz.rssImage}
+              className="h-(--scph-viz-mobile-height) w-full object-contain"
+            />
           </a>
         </noscript>
         <object className="tableauViz" style={{ display: "none" }}>

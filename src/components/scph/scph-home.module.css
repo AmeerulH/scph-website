@@ -1,0 +1,177 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(3rem, 6vw, 6rem);
+  background: linear-gradient(112deg, white 24%, #eff9f6);
+}
+
+.heroTitle {
+  margin-block: 1.25rem;
+  font-size: clamp(2.5rem, 4.65vw, 4.75rem);
+  line-height: 1.07;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.photoFrame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #e4efed;
+}
+
+.photoCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+  margin-block-start: 0.625rem;
+}
+
+.photoCredits {
+  display: grid;
+  flex: 1 1 9rem;
+  min-width: 0;
+  color: #455c6d;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.photoCredits > span {
+  grid-area: 1 / 1;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.control {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-scph-blue) 30%, transparent);
+  border-radius: 50%;
+  background: white;
+  color: var(--color-scph-blue-dark);
+}
+
+.control:not([aria-disabled="true"]):hover {
+  background: var(--color-scph-blue-dark);
+  color: white;
+}
+
+.control[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.control:focus-visible,
+.logoTrack:focus-visible {
+  outline: 2px solid var(--color-scph-blue-dark);
+  outline-offset: 3px;
+}
+
+.count {
+  min-width: 3.25rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.logoBand {
+  display: grid;
+  gap: 1.75rem;
+  padding-block: 1.75rem;
+  border-block: 1px solid color-mix(in srgb, var(--color-scph-dark-green) 28%, transparent);
+}
+
+.logoHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-block-end: 0.75rem;
+}
+
+.logoList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.logoTrack {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem 0.25rem 0.5rem;
+  scroll-padding-inline: 0.25rem;
+  scroll-snap-type: x proximity;
+  scrollbar-color: var(--color-scph-dark-green) #edf5f2;
+  scrollbar-width: thin;
+}
+
+.logoTrack > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.logoCell {
+  display: grid;
+  width: 9.5rem;
+  height: 5rem;
+  place-items: center;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+}
+
+a.logoCell:focus-visible {
+  outline: 2px solid var(--color-scph-blue-dark);
+  outline-offset: -2px;
+}
+
+.foundationRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 6vw, 6rem);
+  padding-block: clamp(2.75rem, 6.5vw, 6rem);
+}
+
+.foundationReverse {
+  background: #f0f7f6;
+}
+
+.foundationRow:not(.foundationReverse) > figure {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.foundationRow:not(.foundationReverse) > div {
+  grid-column: 2;
+}
+
+@media (max-width: 48rem) {
+  .hero,
+  .foundationRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heroTitle {
+    font-size: clamp(2.25rem, 8.5vw, 3.8rem);
+  }
+
+  .foundationRow:not(.foundationReverse) > div,
+  .foundationRow:not(.foundationReverse) > figure {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}

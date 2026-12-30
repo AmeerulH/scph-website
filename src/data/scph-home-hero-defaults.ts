@@ -32,7 +32,7 @@ export const DEFAULT_SCPH_HOME_HIGHLIGHTED_EVENTS: ScphHomeHighlightedEventItem[
   [
     {
       id: "gtp-2026",
-      label: "Upcoming · 2026",
+      label: "Conference · 2026",
       title: "Global Tipping Points 2026",
       subtitle: "Kuala Lumpur, Malaysia",
       teaser:

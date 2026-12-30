@@ -22,32 +22,28 @@ export { buildGtpCarouselSessions, getGtp2026Programme } from "./gtp-programme";
 
 export interface SanityTeamMember {
   _id: string;
-  name: string;
-  slug: { current: string };
-  title: string;
-  email: string;
-  bio: string;
+  name: string | null;
+  title: string | null;
+  email: string | null;
+  bio: string | null;
   imageUrl: string | null;
-  profileUrl: string;
-  group: string;
-  order: number;
+  imagePreview: string | null;
+  group: string | null;
 }
 
 const teamMembersQuery = `*[_type == "teamMember"] | order(order asc, name asc) {
   _id,
   name,
-  slug,
   title,
   email,
   bio,
   "imageUrl": image.asset->url,
-  profileUrl,
-  group,
-  order
+  "imagePreview": image.asset->metadata.lqip,
+  group
 }`;
 
 export async function getTeamMembers(): Promise<SanityTeamMember[]> {
-  return client.fetch(teamMembersQuery);
+  return client.fetch<SanityTeamMember[]>(teamMembersQuery, {}, { perspective: "published" });
 }
 
 export type ScphHomeAboutSectionData = {
@@ -88,7 +84,19 @@ export type ScphHomePageData = {
 };
 
 const scphHomePageQuery = `*[_type == "scphHomePage"][0] {
-  hero,
+  hero {
+    headlinePrefix,
+    headlineAccent,
+    tagline,
+    body,
+    photos[] {
+      _key,
+      alt,
+      credit,
+      "src": asset->url,
+      "preview": asset->metadata.lqip
+    }
+  },
   highlightedEvents,
   statsRow,
   introSections,
@@ -105,9 +113,11 @@ const scphHomePageQuery = `*[_type == "scphHomePage"][0] {
       href,
       "logoUrl": logo.asset->url
     },
-    noticeBeforeLink,
-    noticeLinkText,
-    noticeLinkHref
+    funders[] {
+      name,
+      href,
+      "logoUrl": logo.asset->url
+    }
   },
   showGtpSection,
   showGtpInquirySection
@@ -115,5 +125,41 @@ const scphHomePageQuery = `*[_type == "scphHomePage"][0] {
 
 /** First `scphHomePage` document, or `null` if none / fetch error callers should handle. */
 export async function getScphHomePage(): Promise<ScphHomePageData | null> {
-  return client.fetch<ScphHomePageData | null>(scphHomePageQuery);
+  return client.fetch<ScphHomePageData | null>(scphHomePageQuery, {}, { perspective: "published" });
+}
+
+export type ScphHomeFoundationImage = {
+  src?: string | null;
+  alt?: string | null;
+  credit?: string | null;
+  caption?: string | null;
+  width?: number | null;
+  height?: number | null;
+};
+
+export type ScphHomeFoundationData = {
+  heading?: string | null;
+  body?: string | null;
+  image1?: ScphHomeFoundationImage | null;
+  image2?: ScphHomeFoundationImage | null;
+};
+
+const foundationImageProjection = `{
+  alt, caption, credit,
+  "src": asset->url,
+  "width": asset->metadata.dimensions.width,
+  "height": asset->metadata.dimensions.height
+}`;
+
+export async function getScphHomeFoundation() {
+  return client.fetch<ScphHomeFoundationData | null>(
+    `*[_type == "scphAboutPage"][0].foundation {
+      heading,
+      body,
+      image1 ${foundationImageProjection},
+      image2 ${foundationImageProjection}
+    }`,
+    {},
+    { perspective: "published" },
+  );
 }

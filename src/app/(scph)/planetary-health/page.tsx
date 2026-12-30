@@ -23,10 +23,10 @@ export default function PlanetaryHealthPage() {
   return (
     <>
       <ScphPageHero
+        photo="river"
         eyebrow="Data & Assessment"
         title="Planetary Health Assessment"
         lede="A composite index of environmental, societal, and human health — country-level scores from PDC 2025 data."
-        variant="solid-blue"
       />
       <SectionWrapper
         theme="scph"

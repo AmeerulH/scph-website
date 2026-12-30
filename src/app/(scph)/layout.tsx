@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { CoastMotion } from "@/components/scph/coast-reveal";
 import { ScphNavbar } from "@/components/scph/navbar";
 import { ScphFooter } from "@/components/scph/footer";
-import { AtmosphericReveal } from "@/components/motion/AtmosphericReveal";
 import { getMergedScphFooter } from "@/sanity/footer";
 
 export const metadata: Metadata = {
@@ -20,8 +20,8 @@ export default async function ScphLayout({
   return (
     <>
       <ScphNavbar />
-      <main className="min-h-screen">
-        <AtmosphericReveal disableEntrance>{children}</AtmosphericReveal>
+      <main className="min-h-screen pt-16">
+        <CoastMotion>{children}</CoastMotion>
       </main>
       <ScphFooter data={footerData} />
     </>
