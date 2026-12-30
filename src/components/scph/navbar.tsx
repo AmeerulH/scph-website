@@ -67,7 +67,7 @@ const conferenceLinks = [
 const keyboardFocus =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-scph-blue";
 const navLink =
-  "inline-flex h-9 items-center rounded-full px-2.5 text-sm font-medium hover:bg-gray-100 hover:text-scph-blue";
+  "inline-flex h-9 items-center rounded-full px-1.5 text-sm font-medium whitespace-nowrap hover:bg-gray-100 hover:text-scph-blue 2xl:px-2";
 
 type SubmenuLink = {
   label: string;
@@ -81,7 +81,6 @@ function DesktopSubmenu({
   active,
   href,
   links,
-  singleLine,
   align = "start",
   onOpenChange,
 }: {
@@ -89,7 +88,6 @@ function DesktopSubmenu({
   active: boolean;
   href: string;
   links: SubmenuLink[];
-  singleLine?: boolean;
   align?: "start" | "end";
   onOpenChange: (value: string) => void;
 }) {
@@ -120,14 +118,13 @@ function DesktopSubmenu({
           onNavigate={() => onOpenChange("")}
           className={cn(
             navLink,
-            "gap-1.5 text-scph-blue-dark data-[state=open]:bg-scph-blue/10",
-            singleLine && "whitespace-nowrap",
+            "gap-1 text-scph-blue-dark data-[state=open]:bg-scph-blue/10",
             active && "bg-scph-blue/10",
             keyboardFocus,
           )}
         >
           {label}
-          <ChevronDown aria-hidden="true" size={16} />
+          <ChevronDown aria-hidden="true" size={14} className="shrink-0" />
         </Link>
       </RadixNav.Trigger>
       <RadixNav.Content
@@ -199,7 +196,7 @@ export function ScphNavbar() {
         data-scrolled={scrolled}
         className={cn(
           styles.navbarGlass,
-          "flex w-full max-w-7xl items-center justify-between gap-6 rounded-full px-4 py-2 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200",
+          "flex w-full max-w-7xl items-center justify-between gap-4 rounded-full px-4 py-2 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200",
         )}
       >
         {/* Logo */}
@@ -216,15 +213,15 @@ export function ScphNavbar() {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-1 xl:[@media(hover:hover)]:flex">
+        <div className="hidden shrink-0 items-center xl:[@media(hover:hover)]:flex">
           <NavigationMenu viewport={false} aria-label="Main" value={desktopOpen} onValueChange={setDesktopOpen}>
-            <NavigationMenuList>
+            <NavigationMenuList className="gap-0.5">
               <NavigationMenuItem>
                 <RadixNav.Link asChild active={isActive("/")}>
                   <Link href="/" className={cn(navLink, "text-scph-blue-dark", keyboardFocus, isActive("/") && "bg-scph-blue/10")}>Home</Link>
                 </RadixNav.Link>
               </NavigationMenuItem>
-              <DesktopSubmenu label="About Us" href="/about-us" links={aboutLinks} active={isActive("/about-us")} onOpenChange={setDesktopOpen} singleLine />
+              <DesktopSubmenu label="About Us" href="/about-us" links={aboutLinks} active={isActive("/about-us")} onOpenChange={setDesktopOpen} />
 
               {navLinks.map(({ label, href }) => href === "/research" ? (
                 <DesktopSubmenu key={href} label={label} href={href} links={researchLinks} active={isActive(href)} onOpenChange={setDesktopOpen} />
@@ -251,7 +248,7 @@ export function ScphNavbar() {
               <DesktopSubmenu label="Conferences" href={conferenceLinks[0].href} links={conferenceLinks} active={pathname.startsWith("/events")} align="end" onOpenChange={setDesktopOpen} />
               <NavigationMenuItem>
                 <RadixNav.Link asChild>
-                  <Link href="/about-us#contact" className={cn(navLink, "whitespace-nowrap text-scph-blue-dark", keyboardFocus)}>Contact Us</Link>
+                  <Link href="/about-us#contact" className={cn(navLink, "text-scph-blue-dark", keyboardFocus)}>Contact Us</Link>
                 </RadixNav.Link>
               </NavigationMenuItem>
             </NavigationMenuList>

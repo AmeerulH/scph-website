@@ -59,6 +59,23 @@ async function main() {
     ]);
     await expect(nav.getByRole("link", { name: "Community", exact: true })).toHaveAttribute("href", "/network");
 
+    for (const width of [1280, 1536, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(nav).toBeVisible();
+      await expect.poll(() => nav.evaluate((menu) => {
+        const bar = menu.closest("[data-scrolled]")?.getBoundingClientRect();
+        const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('[data-slot="navigation-menu-item"] > a'));
+        return links.length === 9 && links.every((link) => {
+          const label = Array.from(link.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+          if (!label || !bar) return false;
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const pill = link.getBoundingClientRect();
+          return range.getClientRects().length === 1 && pill.left >= bar.left && pill.right <= bar.right - 12;
+        });
+      })).toBe(true);
+    }
+
     const conferenceTrigger = nav.getByRole("link", { name: "Conferences", exact: true });
     await expect(conferenceTrigger).toHaveAttribute("href", "/events/gtp-2026/about");
     await page.keyboard.press("Tab");
