@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -79,42 +80,57 @@ function DesktopSubmenu({
   active,
   href,
   links,
+  align = "start",
+  onOpenChange,
 }: {
   label: string;
   active: boolean;
-  href?: string;
+  href: string;
   links: SubmenuLink[];
+  align?: "start" | "end";
+  onOpenChange: (value: string) => void;
 }) {
   const pathname = usePathname();
-  const tone = active ? "bg-scph-blue/10 text-scph-blue-dark" : "text-scph-blue-dark";
+  const content = React.useRef<HTMLDivElement>(null);
 
   return (
-    <NavigationMenuItem>
-      <div className={cn("flex items-center rounded-full", href && tone)}>
-        {href && (
-          <RadixNav.Link asChild active={pathname === href}>
-            <Link href={href} className={cn(navLink, "pr-1.5", keyboardFocus)}>
-              {label}
-            </Link>
-          </RadixNav.Link>
-        )}
-        <RadixNav.Trigger
-          aria-label={href ? `${label} links` : undefined}
+    <NavigationMenuItem value={href}>
+      <RadixNav.Trigger asChild>
+        <Link
+          href={href}
+          aria-current={pathname === href ? "page" : undefined}
+          onFocus={(event) => {
+            // Radix restores focus to the trigger on Escape; don't reopen then.
+            if (
+              event.currentTarget.matches(":focus-visible") &&
+              !content.current?.contains(event.relatedTarget)
+            ) {
+              onOpenChange(href);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowDown" || event.currentTarget.getAttribute("aria-expanded") === "true") return;
+            event.preventDefault();
+            flushSync(() => onOpenChange(href));
+            content.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
+          }}
+          onNavigate={() => onOpenChange("")}
           className={cn(
             navLink,
-            "cursor-pointer gap-1 data-[state=open]:bg-scph-blue/10 data-[state=open]:text-scph-blue",
-            href ? "px-2.5" : tone,
+            "gap-1.5 text-scph-blue-dark data-[state=open]:bg-scph-blue/10",
+            active && "bg-scph-blue/10",
             keyboardFocus,
           )}
         >
-          {!href && label}
+          {label}
           <ChevronDown aria-hidden="true" size={16} />
-        </RadixNav.Trigger>
-      </div>
+        </Link>
+      </RadixNav.Trigger>
       <RadixNav.Content
+        ref={content}
         className={cn(
           "absolute top-full z-50 w-max max-w-72 rounded-xl border border-scph-blue/10 bg-white p-1.5 shadow-lg",
-          href ? "left-0 min-w-56" : "right-0",
+          align === "end" ? "right-0" : "left-0 min-w-56",
         )}
       >
         <ul>
@@ -149,6 +165,7 @@ function DesktopSubmenu({
 export function ScphNavbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = React.useState(false);
+  const [desktopOpen, setDesktopOpen] = React.useState("");
   const [conferencesOpen, setConferencesOpen] = React.useState(false);
   const [aboutOpen, setAboutOpen] = React.useState(false);
   const [communityOpen, setCommunityOpen] = React.useState(false);
@@ -195,13 +212,13 @@ export function ScphNavbar() {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-1 lg:flex">
-          <NavigationMenu viewport={false} aria-label="Main">
+        <div className="hidden items-center gap-1 lg:[@media(hover:hover)]:flex">
+          <NavigationMenu viewport={false} aria-label="Main" value={desktopOpen} onValueChange={setDesktopOpen}>
             <NavigationMenuList>
-              <DesktopSubmenu label="About Us" href="/about-us" links={aboutLinks} active={isActive("/about-us")} />
+              <DesktopSubmenu label="About Us" href="/about-us" links={aboutLinks} active={isActive("/about-us")} onOpenChange={setDesktopOpen} />
 
               {navLinks.map(({ label, href }) => href === "/research" ? (
-                <DesktopSubmenu key={href} label={label} href={href} links={researchLinks} active={isActive(href)} />
+                <DesktopSubmenu key={href} label={label} href={href} links={researchLinks} active={isActive(href)} onOpenChange={setDesktopOpen} />
               ) : (
                 <NavigationMenuItem key={label}>
                   <RadixNav.Link asChild active={isActive(href)}>
@@ -221,8 +238,8 @@ export function ScphNavbar() {
                 </NavigationMenuItem>
               ))}
 
-              <DesktopSubmenu label="Community" href="/network" links={communityLinks} active={isActive("/network")} />
-              <DesktopSubmenu label="Conferences" links={conferenceLinks} active={pathname.startsWith("/events")} />
+              <DesktopSubmenu label="Community" href="/network" links={communityLinks} active={isActive("/network")} onOpenChange={setDesktopOpen} />
+              <DesktopSubmenu label="Conferences" href={conferenceLinks[0].href} links={conferenceLinks} active={pathname.startsWith("/events")} align="end" onOpenChange={setDesktopOpen} />
             </NavigationMenuList>
           </NavigationMenu>
         </div>
@@ -231,7 +248,7 @@ export function ScphNavbar() {
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
             <button
-              className={cn("flex size-11 items-center justify-center rounded-full border border-scph-blue/15 bg-white/35 text-scph-blue-dark hover:bg-white/70 lg:hidden", keyboardFocus)}
+              className={cn("flex size-11 items-center justify-center rounded-full border border-scph-blue/15 bg-white/35 text-scph-blue-dark hover:bg-white/70 lg:[@media(hover:hover)]:hidden", keyboardFocus)}
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />

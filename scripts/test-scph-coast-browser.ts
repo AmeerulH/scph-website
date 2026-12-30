@@ -45,7 +45,7 @@ async function main() {
     const nav = page.getByRole("navigation", { name: "Main", exact: true });
     const material = page.locator("header [data-scrolled]");
     await expect(material).toHaveCSS("backdrop-filter", /blur\(20px\)/);
-    await expect(nav.getByRole("button", { name: "Conferences" })).toBeVisible();
+    await expect(nav.getByRole("button")).toHaveCount(0);
     await expect(nav.getByRole("listitem")).toHaveText([
       "About Us",
       "Programmes",
@@ -56,11 +56,11 @@ async function main() {
     ]);
     await expect(nav.getByRole("link", { name: "Community", exact: true })).toHaveAttribute("href", "/network");
 
-    const conferenceTrigger = nav.getByRole("button", { name: "Conferences" });
+    const conferenceTrigger = nav.getByRole("link", { name: "Conferences", exact: true });
+    await expect(conferenceTrigger).toHaveAttribute("href", "/events/gtp-2026/about");
     await page.keyboard.press("Tab");
     await conferenceTrigger.focus();
     await expect(conferenceTrigger).toHaveCSS("outline-width", "2px");
-    await conferenceTrigger.press("Enter");
     const eventsLink = nav.getByRole("link", { name: "All events" });
     await expect(eventsLink).toBeVisible();
     await conferenceTrigger.press("ArrowDown");
@@ -68,8 +68,13 @@ async function main() {
     await page.keyboard.press("Escape");
     await expect(eventsLink).toHaveCount(0);
     await expect(conferenceTrigger).toBeFocused();
-    await nav.getByRole("button", { name: "Community links" }).hover();
+    await conferenceTrigger.press("ArrowDown");
+    await expect(nav.getByRole("link", { name: /GTP 2026/ })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(eventsLink).toHaveCount(0);
+    await nav.getByRole("link", { name: "Community", exact: true }).hover();
     await expect(nav.getByRole("link", { name: "Journalist workshops" })).toBeVisible();
+    await expect(page).toHaveURL(`${origin}/`);
     await page.mouse.move(0, 0);
 
     const waitingItems = page.locator('main [class*="waiting"]');
@@ -143,11 +148,25 @@ async function main() {
     await expect(tableauFrame).toHaveCSS("min-height", "1027px");
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await nav.getByRole("button", { name: "About Us links" }).hover();
+    await nav.getByRole("link", { name: "About Us", exact: true }).hover();
     await nav.getByRole("link", { name: "Our Foundation" }).click();
     await expect(page).toHaveURL(/\/about-us#foundation$/);
     const foundation = page.locator("#foundation");
     await expect(foundation).toBeInViewport();
+
+    const research = nav.getByRole("link", { name: "Research", exact: true });
+    await research.hover();
+    await expect(nav.getByRole("link", { name: "Projects" })).toBeVisible();
+    await research.locator("svg").click();
+    await expect(page).toHaveURL(/\/research$/);
+    await expect(research).toHaveAttribute("aria-expanded", "false");
+    await nav.getByRole("link", { name: "Community", exact: true }).press("Enter");
+    await expect(page).toHaveURL(/\/network$/);
+
+    const touch = await browser.newPage({ viewport: { width: 1200, height: 900 }, hasTouch: true });
+    await touch.goto(origin, { waitUntil: "domcontentloaded" });
+    await expect(touch.getByRole("button", { name: "Open menu" })).toBeVisible();
+    await touch.close();
 
     console.log("Coast glass navigation, viewport reveals, accordion, accessibility preferences, and slow-image checks passed");
   } finally {
