@@ -21,8 +21,8 @@ export function ScphHero({
         <div className="relative z-10">
           <p className={styles.label}>{hero.tagline}</p>
           <h1>
-            {hero.headlinePrefix}{" "}
-            <span className="block text-scph-dark-green">
+            <span className={styles.prefix}>{hero.headlinePrefix}</span>{" "}
+            <span className={`${styles.accent} block text-scph-dark-green`}>
               {hero.headlineAccent}
             </span>
           </h1>
