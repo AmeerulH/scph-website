@@ -5,11 +5,32 @@ import {
   type ScphHomeHighlightedEventItem,
 } from "@/data/scph-home-hero-defaults";
 
+export type ScphHomeHeroPhoto = {
+  id: string;
+  src: string;
+  alt: string;
+  preview?: string;
+  credit?: string;
+};
+
+export const DEFAULT_SCPH_HOME_TEAM_PHOTO: ScphHomeHeroPhoto = {
+  id: "scph-team",
+  src: "/images/scph/group-photo-2.png",
+  alt: "The Sunway Centre for Planetary Health team at Sunway University",
+};
+
 export type ScphHomeHeroSanity = {
   headlinePrefix?: string | null;
   headlineAccent?: string | null;
   tagline?: string | null;
   body?: string | null;
+  photos?: Array<{
+    _key?: string | null;
+    src?: string | null;
+    alt?: string | null;
+    preview?: string | null;
+    credit?: string | null;
+  }> | null;
 } | null;
 
 export type ScphHomeHighlightedEventSanity = {
@@ -33,6 +54,25 @@ export function resolveScphHomeHero(
     tagline: raw.tagline?.trim() || d.tagline,
     body: raw.body?.trim() || d.body,
   };
+}
+
+export function resolveScphHomeHeroPhotos(
+  raw: ScphHomeHeroSanity | undefined,
+): ScphHomeHeroPhoto[] {
+  const photos = (raw?.photos ?? []).flatMap((photo) => {
+    const src = photo.src?.trim();
+    const alt = photo.alt?.trim();
+    if (!src?.startsWith("https://cdn.sanity.io/") || !alt) return [];
+
+    return [{
+      id: photo._key || src,
+      src,
+      alt,
+      credit: photo.credit?.trim() || undefined,
+      preview: photo.preview || undefined,
+    }];
+  });
+  return photos.length ? photos : [DEFAULT_SCPH_HOME_TEAM_PHOTO];
 }
 
 export function resolveScphHomeHighlightedEvents(

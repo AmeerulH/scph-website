@@ -10,24 +10,22 @@ export type ScphHomePartnersBandResolved = {
   showBand: boolean;
   title: string;
   subtitle: string;
+  funderLogos: ScphHomePartnerLogoEntry[];
   partnerLogos: ScphHomePartnerLogoEntry[];
-  noticeBeforeLink: string;
-  noticeLinkText: string;
-  noticeLinkHref: string;
+};
+
+type ScphHomeLogoRaw = {
+  name?: string | null;
+  href?: string | null;
+  logoUrl?: string | null;
 };
 
 export type ScphHomePartnersBandRaw = {
   showBand?: boolean | null;
   title?: string | null;
   subtitle?: string | null;
-  partners?: Array<{
-    name?: string | null;
-    href?: string | null;
-    logoUrl?: string | null;
-  }> | null;
-  noticeBeforeLink?: string | null;
-  noticeLinkText?: string | null;
-  noticeLinkHref?: string | null;
+  funders?: ScphHomeLogoRaw[] | null;
+  partners?: ScphHomeLogoRaw[] | null;
 } | null;
 
 function s(v: string | null | undefined, fallback: string): string {
@@ -36,52 +34,32 @@ function s(v: string | null | undefined, fallback: string): string {
 }
 
 function mergePartnerLogo(
-  raw: NonNullable<NonNullable<ScphHomePartnersBandRaw>["partners"]>[number],
+  raw: ScphHomeLogoRaw,
 ): ScphHomePartnerLogoEntry | null {
   const logoUrl = raw.logoUrl?.trim();
   const name = raw.name?.trim();
   if (!logoUrl || !name) return null;
   const href = raw.href?.trim();
   const entry: ScphHomePartnerLogoEntry = { name, logoUrl };
-  if (href) entry.href = href;
+  if (href && /^(?:https?:\/\/|\/(?!\/)|#)/i.test(href)) entry.href = href;
   return entry;
 }
 
-export function scphHomePartnersHasQualifyingLogos(
-  band: ScphHomePartnersBandResolved,
-): boolean {
-  return band.partnerLogos.some(
-    (x) => Boolean(x.logoUrl?.trim() && x.name?.trim()),
-  );
+function resolveLogos(rows: ScphHomeLogoRaw[] | null | undefined) {
+  return (rows ?? [])
+    .map(mergePartnerLogo)
+    .filter((entry): entry is ScphHomePartnerLogoEntry => entry !== null);
 }
 
 export function mergeScphHomePartnersBand(
   raw: ScphHomePartnersBandRaw | undefined,
 ): ScphHomePartnersBandResolved {
   const d = DEFAULT_SCPH_HOME_PARTNERS_COPY;
-  if (!raw) {
-    return {
-      showBand: true,
-      title: d.title,
-      subtitle: d.subtitle,
-      partnerLogos: [],
-      noticeBeforeLink: d.noticeBeforeLink,
-      noticeLinkText: d.noticeLinkText,
-      noticeLinkHref: d.noticeLinkHref,
-    };
-  }
-
-  const partnerLogos = (raw.partners ?? [])
-    .map(mergePartnerLogo)
-    .filter((x): x is ScphHomePartnerLogoEntry => x != null);
-
   return {
-    showBand: raw.showBand !== false,
-    title: s(raw.title, d.title),
-    subtitle: s(raw.subtitle, d.subtitle),
-    partnerLogos,
-    noticeBeforeLink: s(raw.noticeBeforeLink, d.noticeBeforeLink),
-    noticeLinkText: s(raw.noticeLinkText, d.noticeLinkText),
-    noticeLinkHref: s(raw.noticeLinkHref, d.noticeLinkHref),
+    showBand: raw?.showBand !== false,
+    title: s(raw?.title, d.title),
+    subtitle: s(raw?.subtitle, d.subtitle),
+    funderLogos: resolveLogos(raw?.funders),
+    partnerLogos: resolveLogos(raw?.partners),
   };
 }

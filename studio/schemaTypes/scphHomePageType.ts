@@ -22,15 +22,15 @@ export const scphHomePageType = defineType({
       title: 'Hero',
       type: 'scphHomeHero',
       description:
-        'Main headline, tagline, and intro above the stats row. Leave empty to use built-in defaults.',
+        'Main headline, tagline, intro and manually controlled photo slideshow. Leave empty to use built-in defaults.',
     }),
     defineField({
       name: 'highlightedEvents',
-      title: 'Highlighted events (hero strip)',
+      title: 'Highlighted events',
       type: 'array',
       of: [{type: 'scphHomeHighlightedEvent'}],
       description:
-        'Rows in the dark strip at the bottom of the hero. Add multiple for a scrollable row. Leave empty for built-in defaults.',
+        'Events highlighted on the homepage. Leave empty for built-in defaults.',
     }),
     defineField({
       name: 'statsRow',
@@ -51,7 +51,7 @@ export const scphHomePageType = defineType({
       name: 'aboutSection',
       title: 'About section',
       type: 'scphHomeAboutSection',
-      description: 'The "About Us" two-column section. Toggle visibility and edit copy here.',
+      description: 'The "About Us" intro below the priority areas. Toggle visibility and edit copy here.',
     }),
     defineField({
       name: 'priorityAreasSection',
@@ -72,14 +72,14 @@ export const scphHomePageType = defineType({
       title: 'NPHAP section',
       type: 'sectionProseCta',
       description:
-        'Optional. When set and visible, replaces the default NPHAP block before partners.',
+        'Optional. When set and visible, replaces the default NPHAP block.',
     }),
     defineField({
       name: 'partnersBand',
-      title: 'Partners band',
+      title: 'Funders and partners',
       type: 'scphHomePartnersBand',
       description:
-        'Partner logos marquee and footer notice. Reuses the same logo object type as GTP About sponsors.',
+        'Optional funder logos and a manually scrollable partners row below the hero.',
     }),
     defineField({
       name: 'showGtpSection',

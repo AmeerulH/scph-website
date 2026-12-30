@@ -87,6 +87,13 @@ Many pages **merge** Sanity fields with **defaults in code** (see `src/sanity/gt
 - Reorder rows in **`sections`** to change on-page order.
 - **New layouts** need a developer: new object type in Studio, renderer in Next (see [`src/components/sections/render-section-block.tsx`](src/components/sections/render-section-block.tsx)), then schema deploy.
 
+### SCPH homepage and About Us
+
+- **SCPH Home Page**: add approved promotional photos to the hero, and upload funder and partner logos under the partners band. The first hero photo is shown immediately; navigation appears only when there is more than one photo. Empty logo rows stay hidden. The Planetary Health explanation reads from the **SCPH About Page** foundation fields; enter the correct credit, where supported, if replacing published diagrams.
+- **SCPH About Page**: add the approved founders, history, current description, Goals for 2030, Centre gallery, and Google Maps embed URL. Use **SCPH Meet the Team** and existing **Team Member** documents for the profile dialogs. Update public contact details in **SCPH Footer**. Optional sections use existing content or stay hidden until populated.
+- **SCPH Priority**: create and publish exactly six approved documents, one per colour slot. Each needs a unique slug, name, summary, and icon. The complete set replaces the legacy priorities on Home and About and adds `/priorities/<slug>` pages to the sitemap. Add Related Work to each priority using real event, publication, and policy brief URLs. This links out from priority pages; it does not add badges to externally hosted content.
+- Use the updated Studio and publish approved content from the correct dataset. No seed is required; creating example priority documents or re-running existing full-document seeds is not part of this rollout.
+
 ### GROQ webhook (optional revalidation)
 
 Sanity-driven routes listed below already use **`export const dynamic = "force-dynamic"`**, so each request refetches content without a webhook. A webhook is still useful if you later switch routes to static/ISR, or to warm edge caches.

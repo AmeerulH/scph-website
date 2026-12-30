@@ -4,21 +4,21 @@ import { mergeScphMediaPage } from "@/sanity/scph-media-page-merge";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ScphImage } from "@/components/scph/scph-image";
 import { scphImagePreviews } from "@/data/scph-image-previews";
 import { ArrowRight, ExternalLink, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionWrapper } from "@/components/shared/section-wrapper";
-import { ScphHero, HighlightedEvents } from "@/components/scph/hero";
+import { ScphHero, ScphHomeAssessmentLink, HighlightedEvents } from "@/components/scph/hero";
 import {
   Gtp2026HomeSection,
   Gtp2026HomeEventInquirySection,
 } from "@/components/scph/gtp-2026-home-sections";
 import { Priorities } from "@/components/scph/priorities";
+import { ScphPriorityCards } from "@/components/scph/scph-priority-cards";
+import { ScphHomeFoundation } from "@/components/scph/scph-home-foundation";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { SectionProseCta } from "@/components/sections/section-prose-cta";
 import { StatsRow } from "@/components/sections/stats-row";
-import { TwoColumnTextImages } from "@/components/sections/two-column-text-images";
 import {
   RenderSectionBlock,
   RenderSectionBlocks,
@@ -29,17 +29,17 @@ import {
 } from "@/sanity/gtp-stage1";
 import {
   getScphHomePage,
+  getScphHomeFoundation,
   type ScphHomeAboutSectionData,
   type ScphHomePrioritiesSectionData,
 } from "@/sanity/queries";
 import {
   resolveScphHomeHero,
+  resolveScphHomeHeroPhotos,
   resolveScphHomeHighlightedEvents,
 } from "@/sanity/scph-home-resolvers";
-import {
-  mergeScphHomePartnersBand,
-  scphHomePartnersHasQualifyingLogos,
-} from "@/sanity/scph-home-partners";
+import { mergeScphHomePartnersBand } from "@/sanity/scph-home-partners";
+import { getScphPriorities } from "@/sanity/scph-priorities";
 import { ScphHomePartnersSection } from "@/components/scph/scph-home-partners-section";
 import type {
   SectionProseCtaBlock,
@@ -97,49 +97,31 @@ function AboutSection({ cms }: { cms?: ScphHomeAboutSectionData }) {
 
   return (
     <SectionWrapper theme="scph" background="muted">
-      <TwoColumnTextImages
-        align="center"
-        text={
-          <>
-            <div className="mb-4 flex items-center gap-3 text-scph-dark-green">
-              <span className="h-px w-8 shrink-0 bg-current opacity-60" />
-              <span className="text-sm font-semibold uppercase tracking-[0.15em]">
-                {eyebrow}
-              </span>
-            </div>
-            <h2 className="font-heading text-4xl font-semibold tracking-tight leading-tight text-scph-blue-dark md:text-5xl">
-              {title}
-            </h2>
-            <p className="mt-6 text-lg leading-relaxed text-gray-600">{body}</p>
-            <MagneticButton className="mt-8">
-              <Button variant="scph" size="lg" asChild>
-                {isExternal ? (
-                  <a href={ctaHref} target="_blank" rel="noopener noreferrer">
-                    {ctaLabel} <ArrowRight />
-                  </a>
-                ) : (
-                  <Link href={ctaHref}>
-                    {ctaLabel} <ArrowRight />
-                  </Link>
-                )}
-              </Button>
-            </MagneticButton>
-          </>
-        }
-        media={
-          <div className="flex items-center justify-center">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-scph-blue/5">
-              <ScphImage
-                src="/images/scph/group-photo-2.png"
-                alt="SCPH Group Photo"
-                fill
-                style={{ objectFit: "cover" }}
-                sizes="(max-width: 1024px) 88vw, 45vw"
-              />
-            </div>
-          </div>
-        }
-      />
+      <div className="max-w-3xl">
+        <div className="mb-4 flex items-center gap-3 text-scph-dark-green">
+          <span className="h-px w-8 shrink-0 bg-current opacity-60" />
+          <span className="text-sm font-semibold uppercase tracking-[0.15em]">
+            {eyebrow}
+          </span>
+        </div>
+        <h2 className="font-heading text-4xl font-semibold tracking-tight leading-tight text-scph-blue-dark md:text-5xl">
+          {title}
+        </h2>
+        <p className="mt-6 text-lg leading-relaxed text-gray-600">{body}</p>
+        <MagneticButton className="mt-8">
+          <Button variant="scph" size="lg" asChild>
+            {isExternal ? (
+              <a href={ctaHref} target="_blank" rel="noopener noreferrer">
+                {ctaLabel} <ArrowRight />
+              </a>
+            ) : (
+              <Link href={ctaHref}>
+                {ctaLabel} <ArrowRight />
+              </Link>
+            )}
+          </Button>
+        </MagneticButton>
+      </div>
     </SectionWrapper>
   );
 }
@@ -383,8 +365,13 @@ async function HomeGtpHighlightSection() {
 }
 
 export default async function HomePage() {
-  const homeDoc = await getScphHomePage().catch(() => null);
+  const [homeDoc, foundation, priorities] = await Promise.all([
+    getScphHomePage().catch(() => null),
+    getScphHomeFoundation().catch(() => null),
+    getScphPriorities().catch(() => []),
+  ]);
   const heroCopy = resolveScphHomeHero(homeDoc?.hero);
+  const heroPhotos = resolveScphHomeHeroPhotos(homeDoc?.hero);
   const highlightedEvents = resolveScphHomeHighlightedEvents(
     homeDoc?.highlightedEvents,
   );
@@ -395,8 +382,11 @@ export default async function HomePage() {
   const cmsRoadmap = homeDoc?.roadmapSection;
   const cmsNphap = homeDoc?.nphapSection;
   const partnersBand = mergeScphHomePartnersBand(homeDoc?.partnersBand);
-  const showPartnersSection =
-    partnersBand.showBand && scphHomePartnersHasQualifyingLogos(partnersBand);
+  const hasPriorities = priorities.length > 0;
+  const showPrioritySection = hasPriorities || cmsPriorities?.enabled !== false;
+  const defaultStats = hasPriorities
+    ? [{ value: String(priorities.length), label: homeStats[0].label }, ...homeStats.slice(1)]
+    : homeStats;
   // Default to showing GTP sections when the document doesn't exist yet
   const showGtpSection = homeDoc?.showGtpSection ?? true;
   const showGtpInquirySection = homeDoc?.showGtpInquirySection ?? true;
@@ -411,12 +401,20 @@ export default async function HomePage() {
       />
       <ScphHero
         hero={heroCopy}
-        workHref={
-          cmsPriorities?.enabled === false ? "/research" : "#priorities"
-        }
+        photos={heroPhotos}
+        workHref={showPrioritySection ? "#priorities" : "/research"}
       />
-      <PriorityAreasSection cms={cmsPriorities} />
+      <ScphHomePartnersSection band={partnersBand} />
+      <ScphHomeFoundation cms={foundation} />
+      {hasPriorities ? (
+        <SectionWrapper title="Our Priorities" id="priorities" className="scroll-mt-24" scrollReveal={false}>
+          <ScphPriorityCards priorities={priorities} />
+        </SectionWrapper>
+      ) : (
+        <PriorityAreasSection cms={cmsPriorities} />
+      )}
       <AboutSection cms={cmsAbout} />
+      <ScphHomeAssessmentLink />
       <Suspense fallback={null}>
         <HomeArticles />
       </Suspense>
@@ -430,7 +428,7 @@ export default async function HomePage() {
           }}
         />
       ) : (
-        <StatsRow items={homeStats} variant="blue-band" />
+        <StatsRow items={defaultStats} variant="blue-band" />
       )}
       <RenderSectionBlocks blocks={introSections ?? []} />
 
@@ -456,9 +454,6 @@ export default async function HomePage() {
       ) : (
         <NphapSection />
       )}
-      {showPartnersSection ? (
-        <ScphHomePartnersSection band={partnersBand} />
-      ) : null}
       {showGtpSection && (
         <Suspense fallback={<Gtp2026HomeSection />}>
           <HomeGtpHighlightSection />

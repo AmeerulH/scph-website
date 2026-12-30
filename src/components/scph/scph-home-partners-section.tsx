@@ -1,64 +1,46 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SectionWrapper } from "@/components/shared/section-wrapper";
-import {
-  PartnerMarquee,
-  PartnerLogoPlaceholder,
-} from "@/components/sections/partner-marquee";
-import { PlaceholderNotice } from "@/components/sections/placeholder-notice";
 import type {
   ScphHomePartnerLogoEntry,
   ScphHomePartnersBandResolved,
 } from "@/sanity/scph-home-partners";
-
-function isRemoteImage(src: string) {
-  return /^https?:\/\//i.test(src);
-}
-
-/** Match legacy home strip width (eight placeholders per row). */
-const ROW_MIN_SLOTS = 8;
+import { ScphHomeLogoRail } from "./scph-home-logo-rail";
+import coastStyles from "./coast.module.css";
+import styles from "./scph-home.module.css";
 
 function PartnerLogoCell({ entry }: { entry: ScphHomePartnerLogoEntry }) {
-  const remote = isRemoteImage(entry.logoUrl);
-  const card = (
-    <span className="flex h-full w-full items-center justify-center px-2">
-      <Image
-        src={entry.logoUrl}
-        alt={entry.name}
-        width={144}
-        height={44}
-        className="h-11 w-full max-w-36 object-contain"
-        unoptimized={remote}
-      />
-    </span>
+  const mark = (
+    <Image
+      src={entry.logoUrl}
+      alt={entry.name}
+      width={136}
+      height={64}
+      className="h-16 w-full object-contain"
+      unoptimized={entry.logoUrl.endsWith(".svg")}
+    />
   );
-  const shellClass =
-    "mr-4 flex h-20 w-40 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-gray-50 px-2 py-2 transition-opacity hover:opacity-90";
-
-  const href = entry.href?.trim();
-  if (href) {
-    const internal = href.startsWith("/") || href.startsWith("#");
-    if (internal) {
-      return (
-        <Link href={href} className={shellClass}>
-          {card}
+  const href = entry.href;
+  return (
+    <li>
+      {!href ? (
+        <div className={styles.logoCell}>{mark}</div>
+      ) : /^https?:\/\//i.test(href) ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.logoCell}
+          aria-label={`${entry.name} (opens in new tab)`}
+        >
+          {mark}
+        </a>
+      ) : (
+        <Link href={href} className={styles.logoCell}>
+          {mark}
         </Link>
-      );
-    }
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={shellClass}
-        aria-label={`${entry.name} (opens in new tab)`}
-      >
-        {card}
-      </a>
-    );
-  }
-
-  return <div className={shellClass}>{card}</div>;
+      )}
+    </li>
+  );
 }
 
 export function ScphHomePartnersSection({
@@ -66,70 +48,42 @@ export function ScphHomePartnersSection({
 }: {
   band: ScphHomePartnersBandResolved;
 }) {
-  const cmsLogos = band.partnerLogos.filter(
-    (x) => x.logoUrl?.trim() && x.name?.trim(),
-  );
-  const useCmsMarquee = cmsLogos.length > 0;
-  const placeholderPadCount = useCmsMarquee
-    ? Math.max(0, ROW_MIN_SLOTS - cmsLogos.length)
-    : 0;
-
-  const noticeHref = band.noticeLinkHref.trim();
-  const noticeIsInternal =
-    noticeHref.startsWith("/") || noticeHref.startsWith("#");
+  if (!band.showBand || (!band.funderLogos.length && !band.partnerLogos.length)) {
+    return null;
+  }
 
   return (
-    <SectionWrapper
-      title={band.title}
-      subtitle={band.subtitle}
-      theme="scph"
-      background="default"
-    >
-      <PartnerMarquee
-        maskClassName="[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
-        renderRow={(slot) => (
-          <>
-            {useCmsMarquee ? (
-              <>
-                {cmsLogos.map((entry, i) => (
-                  <PartnerLogoCell
-                    key={`${slot}-${entry.name}-${i}`}
-                    entry={entry}
-                  />
-                ))}
-                {Array.from({ length: placeholderPadCount }, (_, i) => (
-                  <PartnerLogoPlaceholder key={`${slot}-cms-pad-${i}`} />
-                ))}
-              </>
-            ) : (
-              Array.from({ length: ROW_MIN_SLOTS }, (__, n) => (
-                <PartnerLogoPlaceholder key={`${slot}-${n}`} />
-              ))
-            )}
-          </>
-        )}
-      />
-
-      <PlaceholderNotice>
-        {band.noticeBeforeLink}
-        {noticeIsInternal ? (
-          <Link
-            href={noticeHref}
-            className="font-semibold text-scph-blue hover:underline"
+    <div className={`${coastStyles.frame} ${styles.logoBand}`}>
+      {band.funderLogos.length > 0 && (
+        <section aria-labelledby="scph-home-funders-heading">
+          <h2 id="scph-home-funders-heading" className="font-heading text-xl font-semibold">
+            Funded By
+          </h2>
+          <ul className={styles.logoList} aria-labelledby="scph-home-funders-heading">
+            {band.funderLogos.map((entry, i) => (
+              <PartnerLogoCell key={`${entry.logoUrl}-${i}`} entry={entry} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {band.partnerLogos.length > 0 && (
+        <section aria-labelledby="scph-home-partners-heading">
+          <ScphHomeLogoRail
+            heading={
+              <div>
+                <h2 id="scph-home-partners-heading" className="font-heading text-xl font-semibold">
+                  {band.subtitle}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">{band.title}</p>
+              </div>
+            }
           >
-            {band.noticeLinkText}
-          </Link>
-        ) : (
-          <a
-            href={noticeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-scph-blue hover:underline"
-          >
-            {band.noticeLinkText}
-          </a>
-        )}
-      </PlaceholderNotice>
-    </SectionWrapper>
+            {band.partnerLogos.map((entry, i) => (
+              <PartnerLogoCell key={`${entry.logoUrl}-${i}`} entry={entry} />
+            ))}
+          </ScphHomeLogoRail>
+        </section>
+      )}
+    </div>
   );
 }

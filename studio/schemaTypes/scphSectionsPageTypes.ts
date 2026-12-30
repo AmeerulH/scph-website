@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {sectionBlockMembers} from './objects'
+import {scphAboutEditorialFields} from './scphAboutEditorialFields'
 
 type ScphSectionsDocOpts = {
   name: string
@@ -39,7 +40,7 @@ function defineScphSectionsPage(opts: ScphSectionsDocOpts) {
   })
 }
 
-/** Main About body (below hero): CMS fills foundation / strategy / journey; optional `sections` for extra bands. */
+/** About content, plus the legacy foundation and strategy fields. */
 export const scphAboutPageType = defineType({
   name: 'scphAboutPage',
   title: 'SCPH About page',
@@ -56,20 +57,21 @@ export const scphAboutPageType = defineType({
       name: 'foundation',
       title: 'Our Foundation',
       type: 'scphAboutFoundationBand',
-      description: 'Two-column band with copy and two diagrams.',
+      description: 'Legacy Planetary Health introduction, now shown on Home.',
     }),
     defineField({
       name: 'strategy',
       title: 'Vision & strategy',
       type: 'scphAboutStrategyBand',
-      description: 'Intro copy and four strategy cards.',
+      description: 'Legacy intro copy and strategy cards. The cards are shown until all six new priorities are published.',
     }),
     defineField({
       name: 'journey',
-      title: 'Our Journey',
+      title: 'Our Milestone',
       type: 'scphAboutJourneyBand',
       description: 'Timeline placeholder until assets arrive.',
     }),
+    ...scphAboutEditorialFields,
     defineField({
       name: 'sections',
       title: 'Additional sections',

@@ -47,12 +47,15 @@ async function main() {
     await expect(material).toHaveCSS("backdrop-filter", /blur\(20px\)/);
     await expect(nav.getByRole("button")).toHaveCount(0);
     await expect(nav.getByRole("listitem")).toHaveText([
+      "Home",
       "About Us",
-      "Programmes",
-      "Research",
-      "Media",
+      "Knowledge & Learning",
+      "Programmes & Partnerships",
+      "Impact & Influence",
+      "Resources",
       "Community",
       "Conferences",
+      "Contact Us",
     ]);
     await expect(nav.getByRole("link", { name: "Community", exact: true })).toHaveAttribute("href", "/network");
 
@@ -137,7 +140,7 @@ async function main() {
     });
     await expect(material).toHaveCSS("backdrop-filter", "none");
     await Promise.all([
-      checkImagePlaceholder(browser, origin, "/images/gtp/carousel/pexels-pok-rie-33563-2049422.jpg", 1440),
+      checkImagePlaceholder(browser, origin, "/images/scph/group-photo-2.png", 1440),
       checkImagePlaceholder(browser, `${origin}/network`, "/images/scph/group-photo-2.png", 390),
       checkImagePlaceholder(browser, origin, "/images/gtp/conference/river.webp", 390),
     ]);
@@ -149,21 +152,31 @@ async function main() {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await nav.getByRole("link", { name: "About Us", exact: true }).hover();
-    await nav.getByRole("link", { name: "Our Foundation" }).click();
-    await expect(page).toHaveURL(/\/about-us#foundation$/);
-    const foundation = page.locator("#foundation");
-    await expect(foundation).toBeInViewport();
+    await nav.getByRole("link", { name: "Who We Are" }).click();
+    await expect(page).toHaveURL(/\/about-us#journey$/);
+    await expect(page.locator("#journey")).toBeInViewport();
+    await nav.getByRole("link", { name: "Contact Us" }).click();
+    await expect(page.locator("#contact")).toBeInViewport();
+    const profileTrigger = page.locator("#team button[aria-haspopup=dialog]").first();
+    await profileTrigger.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(profileTrigger).toBeFocused();
 
-    const research = nav.getByRole("link", { name: "Research", exact: true });
+    const research = nav.getByRole("link", { name: "Knowledge & Learning", exact: true });
     await research.hover();
-    await expect(nav.getByRole("link", { name: "Projects" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Planetary Health Assessment" })).toBeVisible();
     await research.locator("svg").click();
     await expect(page).toHaveURL(/\/research$/);
     await expect(research).toHaveAttribute("aria-expanded", "false");
     await nav.getByRole("link", { name: "Community", exact: true }).press("Enter");
     await expect(page).toHaveURL(/\/network$/);
 
-    const touch = await browser.newPage({ viewport: { width: 1200, height: 900 }, hasTouch: true });
+    await page.goto(`${origin}/about-us#foundation`);
+    await expect(page).toHaveURL(`${origin}/#planetary-health`);
+    await expect(page.locator("#planetary-health")).toBeInViewport();
+
+    const touch = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
     await touch.goto(origin, { waitUntil: "domcontentloaded" });
     await expect(touch.getByRole("button", { name: "Open menu" })).toBeVisible();
     await touch.close();

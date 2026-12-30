@@ -25,7 +25,7 @@ import { Separator } from "@/components/ui/separator";
 import styles from "./coast.module.css";
 
 const aboutLinks = [
-  { label: "Our Foundation", href: "/about-us#foundation" },
+  { label: "Who We Are", href: "/about-us#journey" },
   { label: "Our Strategy", href: "/about-us#strategy" },
   { label: "Meet The Team", href: "/about-us#team" },
 ];
@@ -37,14 +37,15 @@ const communityLinks = [
 ];
 
 const researchLinks = [
-  { label: "Projects", href: "/projects" },
+  { label: "Research", href: "/research" },
   { label: "Planetary Health Assessment", href: "/planetary-health" },
 ];
 
 const navLinks = [
-  { label: "Programmes", href: "/programmes" },
-  { label: "Research", href: "/research" },
-  { label: "Media", href: "/media" },
+  { label: "Knowledge & Learning", href: "/research" },
+  { label: "Programmes & Partnerships", href: "/programmes" },
+  { label: "Impact & Influence", href: "/projects" },
+  { label: "Resources", href: "/media" },
 ];
 
 const conferenceLinks = [
@@ -66,7 +67,7 @@ const conferenceLinks = [
 const keyboardFocus =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-scph-blue";
 const navLink =
-  "inline-flex h-9 items-center rounded-full px-4 text-sm font-medium hover:bg-gray-100 hover:text-scph-blue";
+  "inline-flex h-9 items-center rounded-full px-2.5 text-sm font-medium hover:bg-gray-100 hover:text-scph-blue";
 
 type SubmenuLink = {
   label: string;
@@ -80,6 +81,7 @@ function DesktopSubmenu({
   active,
   href,
   links,
+  singleLine,
   align = "start",
   onOpenChange,
 }: {
@@ -87,6 +89,7 @@ function DesktopSubmenu({
   active: boolean;
   href: string;
   links: SubmenuLink[];
+  singleLine?: boolean;
   align?: "start" | "end";
   onOpenChange: (value: string) => void;
 }) {
@@ -118,6 +121,7 @@ function DesktopSubmenu({
           className={cn(
             navLink,
             "gap-1.5 text-scph-blue-dark data-[state=open]:bg-scph-blue/10",
+            singleLine && "whitespace-nowrap",
             active && "bg-scph-blue/10",
             keyboardFocus,
           )}
@@ -212,10 +216,15 @@ export function ScphNavbar() {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-1 lg:[@media(hover:hover)]:flex">
+        <div className="hidden items-center gap-1 xl:[@media(hover:hover)]:flex">
           <NavigationMenu viewport={false} aria-label="Main" value={desktopOpen} onValueChange={setDesktopOpen}>
             <NavigationMenuList>
-              <DesktopSubmenu label="About Us" href="/about-us" links={aboutLinks} active={isActive("/about-us")} onOpenChange={setDesktopOpen} />
+              <NavigationMenuItem>
+                <RadixNav.Link asChild active={isActive("/")}>
+                  <Link href="/" className={cn(navLink, "text-scph-blue-dark", keyboardFocus, isActive("/") && "bg-scph-blue/10")}>Home</Link>
+                </RadixNav.Link>
+              </NavigationMenuItem>
+              <DesktopSubmenu label="About Us" href="/about-us" links={aboutLinks} active={isActive("/about-us")} onOpenChange={setDesktopOpen} singleLine />
 
               {navLinks.map(({ label, href }) => href === "/research" ? (
                 <DesktopSubmenu key={href} label={label} href={href} links={researchLinks} active={isActive(href)} onOpenChange={setDesktopOpen} />
@@ -240,6 +249,11 @@ export function ScphNavbar() {
 
               <DesktopSubmenu label="Community" href="/network" links={communityLinks} active={isActive("/network")} onOpenChange={setDesktopOpen} />
               <DesktopSubmenu label="Conferences" href={conferenceLinks[0].href} links={conferenceLinks} active={pathname.startsWith("/events")} align="end" onOpenChange={setDesktopOpen} />
+              <NavigationMenuItem>
+                <RadixNav.Link asChild>
+                  <Link href="/about-us#contact" className={cn(navLink, "whitespace-nowrap text-scph-blue-dark", keyboardFocus)}>Contact Us</Link>
+                </RadixNav.Link>
+              </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
         </div>
@@ -248,7 +262,7 @@ export function ScphNavbar() {
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
             <button
-              className={cn("flex size-11 items-center justify-center rounded-full border border-scph-blue/15 bg-white/35 text-scph-blue-dark hover:bg-white/70 lg:[@media(hover:hover)]:hidden", keyboardFocus)}
+              className={cn("flex size-11 items-center justify-center rounded-full border border-scph-blue/15 bg-white/35 text-scph-blue-dark hover:bg-white/70 xl:[@media(hover:hover)]:hidden", keyboardFocus)}
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
@@ -273,6 +287,9 @@ export function ScphNavbar() {
 
             {/* Sheet nav links */}
             <nav aria-label="Mobile" className="flex flex-col px-4 py-4 [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:-outline-offset-2 [&_:is(a,button):focus-visible]:outline-scph-blue">
+              <SheetClose asChild>
+                <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className="rounded-xl px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Home</Link>
+              </SheetClose>
               {/* About Us: clickable link + expandable sub-items */}
               <div
                 className={cn(
@@ -338,7 +355,7 @@ export function ScphNavbar() {
                     <button
                       type="button"
                       onClick={() => setResearchOpen((open) => !open)}
-                      aria-label="Research links"
+                      aria-label="Knowledge & Learning links"
                       aria-expanded={researchOpen}
                       className="p-3 text-gray-500 hover:text-scph-blue"
                     >
@@ -479,6 +496,9 @@ export function ScphNavbar() {
                   )}
                 </div>
               )}
+              <SheetClose asChild>
+                <Link href="/about-us#contact" className="rounded-xl px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Contact Us</Link>
+              </SheetClose>
             </nav>
 
             <div className="px-4"><Separator /></div>
