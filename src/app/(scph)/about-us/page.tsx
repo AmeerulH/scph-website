@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { ScphImage } from "@/components/scph/scph-image";
 import { ArrowRight } from "lucide-react";
@@ -762,7 +763,7 @@ function MeetTheTeamSection({
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default async function AboutUsPage() {
+async function AboutSections() {
   const [sanityMembers, aboutCms, meetCms] = await Promise.all([
     getTeamMembers().catch(() => []),
     getScphAboutPage().catch(() => null),
@@ -775,11 +776,6 @@ export default async function AboutUsPage() {
 
   return (
     <>
-      <ScphPageHero
-        photo="team"
-        eyebrow="About Us"
-        title="About Sunway Centre for Planetary Health"
-      />
       <OurFoundationSection data={aboutBands.foundation} />
       <OurStrategySection
         sectionTitle={aboutBands.strategy.sectionTitle}
@@ -800,6 +796,21 @@ export default async function AboutUsPage() {
         sanityMembers={sanityMembers}
         meetChrome={meetCms}
       />
+    </>
+  );
+}
+
+export default function AboutUsPage() {
+  return (
+    <>
+      <ScphPageHero
+        photo="team"
+        eyebrow="About Us"
+        title="About Sunway Centre for Planetary Health"
+      />
+      <Suspense fallback={null}>
+        <AboutSections />
+      </Suspense>
     </>
   );
 }

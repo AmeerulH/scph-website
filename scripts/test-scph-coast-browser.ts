@@ -141,6 +141,14 @@ async function main() {
     await page.goto(`${origin}/planetary-health`, { waitUntil: "domcontentloaded" });
     const tableauFrame = page.locator('[style*="--scph-viz-mobile-height"]');
     await expect(tableauFrame).toHaveCSS("min-height", "1027px");
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await nav.getByRole("button", { name: "About Us links" }).hover();
+    await nav.getByRole("link", { name: "Our Foundation" }).click();
+    await expect(page).toHaveURL(/\/about-us#foundation$/);
+    const foundation = page.locator("#foundation");
+    await expect(foundation).toBeInViewport();
+
     console.log("Coast glass navigation, viewport reveals, accordion, accessibility preferences, and slow-image checks passed");
   } finally {
     await browser.close();

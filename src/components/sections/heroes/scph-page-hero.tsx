@@ -43,6 +43,7 @@ export function ScphPageHero({
           src={photos[photo]}
           alt=""
           preload
+          fetchPriority="high"
           fill
           sizes="(max-width: 768px) 88vw, (max-width: 1527px) 42vw, 632px"
           style={{ objectFit: "cover" }}

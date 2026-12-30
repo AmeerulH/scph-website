@@ -20,7 +20,7 @@ export default async function ScphLayout({
   return (
     <>
       <ScphNavbar />
-      <main className="min-h-[65vh] pt-16">
+      <main className="min-h-screen pt-16">
         <CoastMotion>{children}</CoastMotion>
       </main>
       <ScphFooter data={footerData} />
